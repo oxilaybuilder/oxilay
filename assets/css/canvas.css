@@ -1,0 +1,266 @@
+body .oxilay-empty {
+	box-sizing: border-box;
+	margin: 24px auto;
+	padding-inline: 16px;
+	max-width: 1200px;
+	width: 100%;
+	clear: both;
+	font:
+		13px/1.5 system-ui,
+		sans-serif;
+}
+
+body .oxilay-empty[hidden] {
+	display: none;
+}
+
+body .oxilay-empty .oxilay-dropzone {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 180px;
+	padding: 20px;
+	text-align: center;
+	background: #f9fafb;
+	color: #323742;
+	border: 1px dashed #b6bdca;
+	border-radius: 6px;
+}
+
+body .oxilay-empty .oxilay-dropzone strong {
+	font-size: 15px;
+}
+
+body .oxilay-empty .oxilay-dropzone span {
+	color: #555e70;
+}
+
+:where(body .oxilay-empty) .oxilay-dropzone button {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	border: 0;
+	color: #fff;
+	background: #c54210;
+	cursor: pointer;
+}
+
+:where(body .oxilay-empty) .oxilay-dropzone svg {
+	width: 18px;
+	height: 18px;
+	fill: currentcolor;
+	stroke: currentcolor;
+}
+
+body .oxilay-empty.dragging .oxilay-dropzone {
+	background: #fff1eb;
+	border-color: #c54210;
+}
+
+body.editing {
+	--ox-brand: #eb5b25;
+	--ox-ink: #a9370d;
+	--ox-light: #fff2eb;
+	--ox-edge: #ffa987;
+}
+
+body > .oxilay-canvas-tools {
+	display: none;
+}
+
+.oxilay-canvas-tools svg {
+	width: 18px;
+	height: 18px;
+	fill: currentcolor;
+	stroke: none;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.editing [data-drop="before"] {
+	box-shadow: inset 0 4px var(--ox-brand);
+}
+
+.editing [data-drop="after"] {
+	box-shadow: inset 0 -4px var(--ox-brand);
+}
+
+.editing [data-drop="left"] {
+	box-shadow: inset 4px 0 var(--ox-brand);
+}
+
+.editing [data-drop="right"] {
+	box-shadow: inset -4px 0 var(--ox-brand);
+}
+
+.editing [data-drop="inside"] {
+	outline: 3px dashed var(--ox-brand) !important;
+	outline-offset: -3px;
+}
+
+.editing [data-widget="video"] iframe {
+	pointer-events: none;
+}
+
+.oxilay-canvas-tools button[hidden] {
+	display: none;
+}
+
+.oxilay-canvas-tools button:not([hidden]) {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 30px;
+	background: transparent;
+	color: inherit;
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.oxilay-canvas-tools button:is(:hover, :focus-visible) {
+	background: var(--ox-ink);
+}
+
+body.editing:not(.oxilay-dragging) > .oxilay-canvas-tools:not([hidden]) {
+	position: fixed;
+	display: flex;
+	z-index: 2147483646;
+	overflow: hidden;
+	border-radius: 5px 5px 0 0;
+	background: var(--ox-brand);
+	color: #fff;
+	box-shadow: 0 2px 8px #26215821;
+}
+
+.editing #oxilay-root .oxilay-element {
+	cursor: grab;
+	animation-delay: 0s !important;
+}
+
+.editing #oxilay-root .oxilay-selected {
+	outline: 2px solid var(--ox-brand) !important;
+	outline-offset: -2px;
+}
+
+.editing #oxilay-root .oxilay-insert {
+	display: flex;
+	flex: 1 1 auto;
+	align-self: stretch;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 7px;
+	margin: 8px;
+	padding: 12px 4px;
+	min-width: 0;
+	border: 1px dashed var(--ox-edge);
+	background: rgb(255 241 233 / 86%);
+	color: var(--ox-ink);
+	font:
+		14px/1.4 Arial,
+		sans-serif;
+	text-align: center;
+}
+
+.editing #oxilay-root [contenteditable] {
+	cursor: text;
+	outline: 1px dotted var(--ox-brand);
+}
+
+.editing #oxilay-root .oxilay-insert button {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 50%;
+	padding: 0;
+	margin: 0;
+	cursor: pointer;
+	color: var(--ox-ink);
+	background: var(--ox-light);
+	box-shadow: none;
+}
+
+.editing #oxilay-root .oxilay-insert svg {
+	width: 21px;
+	height: 21px;
+	fill: currentcolor;
+	stroke: none;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+}
+
+.editing #oxilay-root .oxilay-element:hover {
+	outline: 1px dashed var(--ox-brand);
+	outline-offset: -1px;
+}
+
+.editing #oxilay-root [data-widget="container"] > .oxilay-insert {
+	grid-column: 1/-1;
+	grid-row: 1/-1;
+}
+
+/* Empty flex and grid containers need a real box, including when nested in a row. */
+.editing #oxilay-root [data-widget="container"]:has(> .oxilay-insert) {
+	min-width: min(132px, 100%);
+	min-height: 120px;
+}
+
+.editing #oxilay-root [data-drop="inside"] > .oxilay-insert {
+	background: var(--ox-light);
+	border-color: var(--ox-brand);
+	color: var(--ox-ink);
+}
+
+.editing #oxilay-root .oxilay-insert button:is(:hover, :focus-visible),
+.editing #oxilay-root [data-drop="inside"] > .oxilay-insert button {
+	color: #fff;
+	background: var(--ox-brand);
+}
+
+.editing
+	#oxilay-root
+	.oxilay-element:not([data-widget="container"]):empty::after {
+	position: relative;
+	content: attr(data-label);
+	color: #6b7488;
+	border: 1px dashed #b5bece;
+	background: #f7f8fb;
+	padding: 10px;
+	display: block;
+	font: 13px system-ui;
+}
+
+.editing
+	#oxilay-root
+	.oxilay-element:not([data-widget="container"]):has(
+		> style:only-child
+	)::after {
+	position: relative;
+	content: attr(data-label);
+	color: #6b7488;
+	border: 1px dashed #b5bece;
+	background: #f7f8fb;
+	padding: 10px;
+	display: block;
+	font: 13px system-ui;
+}
+
+/* Grid guides stay in the canvas and never enter the page document. */
+.editing.oxilay-grid-guides
+	#oxilay-root
+	.oxilay-selected:is([data-widget="container"], [data-widget="gallery"])
+	> :is([data-oxilay-node], [data-slide]):not(:hover) {
+	outline: 1px dashed #eb5b2599;
+	outline-offset: -1px;
+}

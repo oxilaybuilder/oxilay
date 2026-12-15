@@ -1,0 +1,23 @@
+.agency-callout {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	justify-content: space-between;
+	padding: 1rem;
+	border-inline-start: 4px solid #2867ac;
+	background: #ecf5ff;
+}
+
+.agency-callout[data-tone="success"] {
+	border-color: #328655;
+	background: #effaf3;
+}
+
+.agency-callout[data-tone="warning"] {
+	border-color: #a06b17;
+	background: #fff8e7;
+}
+
+.agency-callout[hidden] {
+	display: none;
+}

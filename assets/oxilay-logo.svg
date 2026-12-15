@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 204" width="204" height="204" role="img" aria-labelledby="title">
+  <title id="title">Oxilay Modular O</title>
+  <g fill="#EB5B25">
+    <path d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z"/>
+    <path d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z" transform="rotate(90 102 102)"/>
+    <path d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z" transform="rotate(180 102 102)"/>
+    <path d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z" transform="rotate(270 102 102)"/>
+  </g>
+</svg>

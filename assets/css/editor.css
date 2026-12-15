@@ -1,0 +1,2916 @@
+.oxilay-loader {
+	position: absolute;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: center;
+	background: var(--surface);
+	cursor: progress;
+}
+
+.oxilay-icon {
+	display: block;
+	flex: none;
+	width: 19px;
+	height: 19px;
+	fill: currentcolor;
+	stroke: none;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Toolbar */
+.oxilay-toolbar {
+	grid-column: 1/-1;
+	position: relative;
+	z-index: 3;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	padding: 0 16px;
+	background: #1d1e24;
+	color: #f8f9fe;
+	white-space: nowrap;
+}
+
+.oxilay-tools,
+.oxilay-actions,
+.oxilay-center,
+.oxilay-brand,
+.oxilay-segment {
+	display: flex;
+	align-items: center;
+}
+
+.oxilay-tools {
+	gap: 4px;
+}
+
+.oxilay-actions {
+	justify-self: end;
+	gap: 6px;
+}
+
+.oxilay-center {
+	gap: 12px;
+	min-width: 0;
+}
+
+.oxilay-brand {
+	gap: 8px;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -0.5px;
+}
+
+.oxilay-brand-menu {
+	position: relative;
+	z-index: 1;
+}
+
+.oxilay-separator {
+	width: 1px;
+	height: 24px;
+	background: #41434c;
+	margin: 0 5px 0 13px;
+}
+
+.oxilay-segment {
+	border: 1px solid #3b3d46;
+	border-radius: 6px;
+	padding: 2px;
+}
+
+.oxilay-page-menu {
+	position: relative;
+	min-width: 0;
+}
+
+.oxilay-doc-title {
+	max-width: 16vw;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oxilay-options {
+	position: absolute;
+	inset: 40px auto auto 0;
+	display: grid;
+	padding: 5px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+	box-shadow: 0 8px 28px #24263b21;
+}
+
+.oxilay-status {
+	font-size: 11px;
+	color: #c2c5d0;
+}
+
+/* Element library */
+.oxilay-sidebar {
+	display: grid;
+	grid-template-rows: 85px minmax(0, 1fr) 38px;
+	border-right: 1px solid var(--line);
+	min-width: 0;
+	overflow: hidden;
+}
+
+.oxilay-panel-header,
+.oxilay-panel-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.oxilay-panel-header {
+	padding: 4px 18px 0;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-panel-footer {
+	border-top: 1px solid var(--line);
+	padding: 0 12px;
+	color: var(--muted);
+	font-size: 10px;
+}
+
+.oxilay-scroll {
+	overflow: auto;
+	scrollbar-width: thin;
+}
+
+.oxilay-palette,
+.oxilay-section {
+	padding: 16px;
+}
+
+.oxilay-search {
+	position: relative;
+	display: block;
+}
+
+.oxilay-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+/* Inspector */
+.oxilay-row,
+.oxilay-tabs {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+
+.oxilay-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	margin: 12px 0;
+	font-size: 12px;
+	font-weight: 550;
+	min-width: 0;
+}
+
+.oxilay-rich {
+	min-height: 68px;
+	border: 1px solid var(--line);
+	padding: 8px;
+	overflow-wrap: anywhere;
+}
+
+.oxilay-style-field {
+	display: flex;
+	gap: 5px;
+	align-items: end;
+}
+
+.oxilay-tree-node {
+	width: 100%;
+	text-align: left;
+}
+
+.oxilay-toggle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 15px 0;
+}
+
+.oxilay-measures {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 4px;
+}
+
+/* Canvas */
+.oxilay-stage {
+	overflow: auto;
+	position: relative;
+	background: #f3f4f7;
+	min-width: 0;
+	scrollbar-width: none;
+}
+
+.oxilay-layout-grid {
+	display: grid;
+	position: absolute;
+	top: 0;
+	z-index: 2;
+	pointer-events: none;
+	user-select: none;
+}
+
+.oxilay-grid-options {
+	border-block: 1px solid var(--line);
+	padding: 5px 0;
+	margin: 16px 0;
+}
+
+.oxilay-grid-field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 76px 18px;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	color: var(--secondary);
+	margin: 12px 0;
+}
+
+@media (max-width: 1050px) {
+
+	.oxilay-doc-title {
+		max-width: 12vw;
+	}
+}
+
+@media (max-width: 820px) {
+
+	.oxilay-toolbar {
+		padding: 0 5px;
+	}
+
+	.oxilay-tools,
+	.oxilay-actions,
+	.oxilay-center {
+		gap: 1px;
+	}
+
+	.oxilay-brand {
+		font-size: 0;
+		gap: 0;
+	}
+
+	.oxilay-separator {
+		display: none;
+	}
+
+	.oxilay-doc-title {
+		max-width: 9vw;
+	}
+}
+
+@media (max-width: 630px) {
+
+	.oxilay-toolbar {
+		grid-template-columns: 1fr auto;
+		grid-template-rows: 48px 46px;
+	}
+
+	.oxilay-center {
+		grid-column: 1/-1;
+		grid-row: 2;
+		justify-self: center;
+		gap: 8px;
+	}
+
+	.oxilay-doc-title {
+		max-width: 44vw;
+	}
+
+	.oxilay-palette,
+	.oxilay-section {
+		padding: 10px;
+	}
+
+	.oxilay-actions {
+		grid-row: 1;
+		grid-column: 2;
+	}
+
+	.oxilay-panel-header {
+		padding-inline: 12px;
+	}
+
+	.oxilay-grid {
+		gap: 5px;
+	}
+}
+
+.oxilay-section {
+	padding: 0 16px 16px;
+	font-size: 12px;
+}
+
+.oxilay-device-bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	margin: 9px 0;
+}
+
+.oxilay-fold {
+	margin: 0 -16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-fold-body {
+	padding: 0 18px 16px;
+}
+
+.oxilay-control {
+	margin: 12px 0;
+	min-width: 0;
+	font-weight: 400;
+	color: var(--secondary);
+}
+
+.oxilay-caption {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	margin-bottom: 5px;
+	font-size: 12px;
+}
+
+.oxilay-colors {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	align-items: center;
+	gap: 5px;
+}
+
+.oxilay-length {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 76px 68px;
+	gap: 6px;
+	align-items: center;
+}
+
+.oxilay-choices {
+	display: flex;
+	align-items: stretch;
+	gap: 1px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	overflow: hidden;
+	margin: 8px 0;
+	background: var(--line);
+}
+
+.oxilay-sides {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr)) 32px;
+	gap: 2px;
+}
+
+.oxilay-side {
+	display: grid;
+	gap: 5px;
+	text-align: center;
+	font-size: 10px;
+	color: var(--muted);
+	min-width: 0;
+	align-content: start;
+}
+
+.oxilay-element-actions,
+.oxilay-site-actions {
+	display: flex;
+	gap: 6px;
+	justify-content: space-between;
+	padding: 14px 0;
+	flex-wrap: wrap;
+}
+
+.oxilay-site-actions {
+	position: sticky;
+	bottom: 0;
+	background: var(--surface);
+	box-shadow: 0 -1px 0 var(--line);
+}
+
+.oxilay-item {
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	padding: 0 10px;
+	margin-bottom: 8px;
+}
+
+.oxilay-thumbnails {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+}
+
+.oxilay-context {
+	position: fixed;
+	display: grid;
+	z-index: 10;
+	padding: 6px;
+	min-width: 184px;
+	border-radius: 8px;
+	background: var(--surface);
+	box-shadow: 0 6px 32px #20233430;
+	border: 1px solid var(--line);
+}
+
+.oxilay-branch {
+	position: relative;
+}
+
+.oxilay-windowed {
+	position: relative;
+	overflow-anchor: none;
+}
+
+.oxilay-windowed > .oxilay-branch {
+	position: absolute;
+	inset-inline: 0;
+	height: 38px;
+}
+
+.oxilay-tree-node > * {
+	pointer-events: none;
+}
+
+.oxilay-grip {
+	margin-left: auto;
+	width: 10px;
+	height: 16px;
+	opacity: 0.6;
+	background: radial-gradient(currentcolor 1.2px, transparent 1.5px) 0 0/5px
+		5px;
+}
+
+.oxilay-tree-end {
+	border: 1px dashed var(--line);
+	border-radius: 5px;
+	color: var(--muted);
+	font-size: 11px;
+	padding: 10px;
+	margin: 10px 0;
+	text-align: center;
+}
+
+@media (max-width: 1160px) {
+
+	.oxilay-tools {
+		gap: 0;
+	}
+
+	.oxilay-doc-title {
+		max-width: 10vw;
+	}
+}
+
+@media (max-width: 960px) {
+
+	.oxilay-brand {
+		font-size: 0;
+		gap: 0;
+	}
+
+	.oxilay-separator {
+		display: none;
+	}
+}
+
+@media (max-width: 820px) {
+
+	.oxilay-site-actions {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 630px) {
+
+	.oxilay-section {
+		padding-inline: 16px;
+	}
+}
+
+.oxilay-bg-options,
+.oxilay-scale {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.oxilay-site-note {
+	margin: 0;
+	padding: 14px 0;
+	font-size: 12px;
+	color: var(--secondary);
+	line-height: 1.5;
+}
+
+.oxilay-global-item {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr) 25px;
+	gap: 8px;
+	align-items: center;
+	padding: 7px 0;
+	border-top: 1px solid var(--line);
+}
+
+.oxilay-token-symbol {
+	width: 34px;
+	height: 34px;
+	padding: 3px;
+	display: grid;
+	place-items: center;
+	border-radius: 6px;
+	background: var(--ox-light);
+	color: var(--ox-ink);
+	cursor: pointer;
+}
+
+.oxilay-icon-control {
+	display: flex;
+	gap: 5px;
+	align-items: center;
+}
+
+.oxilay-icon-preview {
+	display: grid;
+	place-items: center;
+	gap: 5px;
+	overflow-wrap: anywhere;
+}
+
+.oxilay-library {
+	width: min(810px, 93vw);
+	height: min(620px, 88vh);
+	max-height: 90vh;
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	color: var(--text);
+	background: var(--surface);
+	box-shadow: 0 22px 80px #1115;
+}
+
+.oxilay-icon-results {
+	display: grid;
+	align-content: start;
+	grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+	gap: 8px;
+	overflow-y: auto;
+	padding: 14px 20px;
+}
+
+.oxilay-group-value {
+	margin-left: auto;
+	color: var(--ox-ink);
+	font-size: 10px;
+	font-weight: 500;
+}
+
+.oxilay-palette-menu {
+	padding: 6px 15px 2px;
+}
+
+.oxilay-pair-head,
+.oxilay-color-pair,
+.oxilay-pair-name {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 10px;
+}
+
+.oxilay-pair-head {
+	padding: 6px 0 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-color-pair {
+	padding: 6px 0 10px;
+	row-gap: 4px;
+}
+
+.oxilay-pair-name {
+	grid-column: 1/-1;
+	align-items: center;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.oxilay-pair-name > * {
+	grid-row: 1;
+}
+
+@media (max-width: 1100px) {
+
+	.oxilay-center {
+		gap: 4px;
+	}
+}
+
+.oxilay-pref-status {
+	display: block;
+	font-size: 11px;
+	color: var(--ox-ink);
+	margin-top: 10px;
+}
+
+.oxilay-popover {
+	position: fixed;
+	z-index: 30;
+	width: min(298px, calc(100vw - 12px));
+	max-height: calc(100vh - 12px);
+	overflow: auto;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--line);
+	box-shadow:
+		0 12px 42px #14151833,
+		0 2px 5px #14151814;
+	border-radius: 10px;
+	font-size: 12px;
+}
+
+.oxilay-group-row {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 46px;
+	margin: 0;
+	border-bottom: 1px solid var(--line);
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.oxilay-preset-badge {
+	display: block;
+	max-width: 90px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	font-size: 10px;
+	color: var(--ox-ink);
+}
+
+.oxilay-preset-entry {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	cursor: pointer;
+	min-height: 52px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-preset-description {
+	min-width: 0;
+	flex: 1;
+}
+
+@media (max-width: 820px) {
+
+	.oxilay-preset-badge {
+		max-width: 58px;
+	}
+}
+
+.oxilay-popup-fields {
+	padding: 15px 16px 18px;
+}
+
+.oxilay-token-size {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px;
+}
+
+.oxilay-global-picker {
+	padding: 12px;
+}
+
+.oxilay-global-options {
+	display: grid;
+	gap: 3px;
+	max-height: min(43vh, 310px);
+	overflow: auto;
+	margin-top: 9px;
+}
+
+.oxilay-token-preview {
+	display: grid;
+	place-items: center;
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid var(--line);
+	font-size: 17px;
+}
+
+.oxilay-effect-size {
+	display: grid;
+	grid-template-columns: 66px minmax(0, 1fr) 56px 18px;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	margin: 8px 0;
+}
+
+.oxilay-tracks {
+	display: grid;
+	gap: 6px;
+	grid-template-columns: 90px minmax(0, 1fr);
+}
+
+.oxilay-bg-options {
+	flex-wrap: wrap;
+}
+
+/* Recovery actions remain accessible even when compact toolbars hide the status. */
+.oxilay-notice {
+	position: absolute;
+	z-index: 55;
+	bottom: 20px;
+	right: 20px;
+	width: min(346px, calc(100% - 40px));
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	box-shadow: 0 6px 28px #10142324;
+	padding: 17px 18px;
+	overflow-wrap: anywhere;
+}
+
+.oxilay-versions {
+	padding: 0 16px 18px;
+	font-size: 12px;
+	color: var(--secondary);
+}
+
+.oxilay-version {
+	display: grid;
+	gap: 4px;
+	border-bottom: 1px solid var(--line);
+	padding: 13px 0;
+}
+
+.oxilay-splitter {
+	display: none;
+}
+
+.oxilay-tree-label {
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+.oxilay-tree-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.oxilay-finder {
+	margin: auto;
+	width: min(490px, 93vw);
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	color: var(--text);
+	background: var(--surface);
+	box-shadow: 0 10px 48px #13182f33;
+}
+
+.oxilay-find-results {
+	padding: 6px;
+	max-height: 50vh;
+	overflow: auto;
+}
+
+/* The color swatch overlays a checkerboard. The slash is reserved for unset values. */
+.oxilay-swatch {
+	display: block;
+	position: relative;
+	isolation: isolate;
+	width: 100%;
+	height: 31px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: repeating-conic-gradient(#cbd0d7 0 25%, #fff 0 50%) 0 0/10px
+		10px;
+}
+
+.oxilay-override-note {
+	display: grid;
+	gap: 4px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: var(--ox-light);
+	font-size: 12px;
+	color: var(--text);
+}
+
+.oxilay-bg-options .oxilay-colors {
+	flex: 1 1 100%;
+}
+
+.oxilay-page-menu summary {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 7px;
+	cursor: pointer;
+	color: #c7c9d3;
+	border-radius: 5px;
+	list-style: none;
+}
+
+.oxilay-brand-menu summary {
+	cursor: pointer;
+	list-style: none;
+	padding: 5px 7px;
+	margin-left: -7px;
+	border-radius: 6px;
+}
+
+.oxilay-brand-menu hr {
+	width: 100%;
+	height: 1px;
+	margin: 5px 0;
+	border: 0;
+	background: var(--line);
+}
+
+.oxilay-brand img {
+	width: 28px;
+	height: 28px;
+}
+
+.oxilay-panel-header span {
+	text-transform: uppercase;
+	color: var(--muted);
+	font-size: 10px;
+	letter-spacing: 1px;
+	font-weight: 700;
+}
+
+.oxilay-panel-header h2 {
+	margin: 4px 0 0;
+	color: inherit;
+	font:
+		700 19px/24px Arial,
+		sans-serif;
+	overflow-wrap: anywhere;
+}
+
+.oxilay-search svg {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	color: var(--muted);
+	left: 11px;
+	top: 13px;
+	pointer-events: none;
+}
+
+.oxilay-palette h3,
+.oxilay-section h3 {
+	font:
+		700 12px/15px Arial,
+		sans-serif;
+	color: inherit;
+	margin: 20px 0 10px;
+}
+
+.oxilay-palette p,
+.oxilay-section p {
+	font-size: 12px;
+	line-height: 19px;
+	margin: 20px 0 0;
+	color: var(--muted);
+}
+
+.oxilay-more svg {
+	width: 15px;
+	height: 15px;
+}
+
+.oxilay-section fieldset {
+	border: 1px solid var(--line);
+	padding: 10px;
+	margin: 12px 0;
+	min-width: 0;
+}
+
+.oxilay-measures label {
+	flex: 1 1 42px;
+	min-width: 0;
+	font-size: 11px;
+}
+
+.oxilay-measures input,
+.oxilay-measures select {
+	max-width: 100%;
+}
+
+.oxilay-layout-grid i {
+	background: currentcolor;
+}
+
+.oxilay-layout-controls h3 {
+	font-size: 13px;
+	color: var(--text);
+	margin: 18px 0;
+}
+
+.oxilay-layout-controls p,
+.oxilay-layout-controls small {
+	color: var(--muted);
+	line-height: 1.55;
+	font-size: 11px;
+}
+
+.oxilay-grid-field input {
+	border: 1px solid var(--line);
+	background-color: var(--field);
+	border-radius: 5px;
+	width: 100%;
+	min-height: 32px;
+	color: var(--text);
+}
+
+.oxilay-stage iframe {
+	position: absolute;
+	top: 0;
+	left: max(0px, calc((100% - var(--frame-width)) / 2));
+	transform-origin: 0 0;
+	border: 0;
+	background: #fff;
+	color-scheme: light;
+	max-width: none;
+}
+
+.oxilay-device-bar svg {
+	width: 16px;
+	height: 16px;
+}
+
+.oxilay-fold summary,
+.oxilay-item summary {
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 600;
+	padding: 14px 16px;
+	gap: 8px;
+	list-style: none;
+	user-select: none;
+}
+
+.oxilay-control select {
+	padding-right: 20px;
+}
+
+.oxilay-side input {
+	padding: 3px;
+	text-align: center;
+	font-size: 11px;
+}
+
+.oxilay-item summary {
+	padding: 8px 0;
+	overflow-wrap: anywhere;
+}
+
+.oxilay-thumbnails img {
+	width: 55px;
+	height: 55px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.oxilay-effect label {
+	display: grid;
+	grid-template-columns: 74px minmax(0, 1fr) 38px;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	margin: 8px 0;
+}
+
+.oxilay-effect output {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.oxilay-section select {
+	font-size: 12px;
+}
+
+.oxilay-sides button {
+	display: grid;
+	place-items: center;
+}
+
+.oxilay-global-item > div {
+	display: grid;
+	gap: 3px;
+}
+
+.oxilay-custom small {
+	display: block;
+	color: var(--muted);
+	margin-top: 8px;
+	font-size: 11px;
+}
+
+.oxilay-library::backdrop {
+	background: #14151bc2;
+}
+
+.oxilay-library :is(header, section, footer) {
+	padding: 14px 20px;
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	border-bottom: 1px solid var(--line);
+	flex-wrap: wrap;
+}
+
+.oxilay-library header {
+	font-size: 17px;
+}
+
+.oxilay-library nav {
+	display: flex;
+	gap: 4px;
+}
+
+.oxilay-library footer {
+	color: var(--secondary);
+	font-size: 12px;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
+.oxilay-icon-results small {
+	max-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 11px;
+}
+
+.oxilay-color-library > p,
+.oxilay-palette-menu p {
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--secondary);
+	margin: 8px 0 12px;
+}
+
+.oxilay-pair-head span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+	color: var(--secondary);
+	font-size: 12px;
+}
+
+.oxilay-pair-name > span {
+	grid-column: 1;
+	justify-self: start;
+}
+
+.oxilay-group-row > span {
+	flex: 1;
+}
+
+.oxilay-preset-description :is(strong, small) {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oxilay-preset-description strong {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.oxilay-preset-description small {
+	color: var(--muted);
+	font-size: 11px;
+	margin-top: 3px;
+}
+
+.oxilay-global-options p {
+	font-size: 12px;
+	color: var(--muted);
+	padding: 8px 0;
+}
+
+.oxilay-popover header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--surface);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 12px 10px 16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-popover select {
+	width: 100%;
+	min-height: 32px;
+	border: 1px solid var(--line);
+	background-color: var(--field);
+	border-radius: 5px;
+}
+
+.oxilay-effect-size:has(select) {
+	grid-template-columns: 66px minmax(0, 1fr) 56px 52px;
+}
+
+.oxilay-effect-size small {
+	color: var(--muted);
+}
+
+.oxilay-filter button {
+	width: 100%;
+	margin-top: 5px;
+}
+
+.oxilay-tracks input,
+.oxilay-tracks select {
+	width: 100%;
+	min-width: 0;
+}
+
+.oxilay-bg-options select {
+	flex-basis: 100%;
+}
+
+.oxilay-notice strong {
+	display: block;
+	padding-right: 24px;
+	font-size: 14px;
+}
+
+.oxilay-notice p {
+	margin: 6px 0;
+	color: var(--secondary);
+	font-size: 13px;
+}
+
+.oxilay-versions h3 {
+	font: inherit;
+	font-weight: 650;
+	margin: 20px 0 4px;
+	color: var(--text);
+}
+
+.oxilay-version strong {
+	font-size: 13px;
+	color: var(--text);
+}
+
+.oxilay-version small {
+	font-size: 11px;
+	color: var(--muted);
+}
+
+.oxilay-resizing iframe {
+	pointer-events: none;
+}
+
+.oxilay-finder::backdrop {
+	background: #15182170;
+}
+
+.oxilay-finder header {
+	display: flex;
+	padding: 12px;
+	gap: 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+.oxilay-finder small {
+	color: var(--secondary);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.oxilay-finder > small {
+	display: block;
+	padding: 10px 16px;
+	border-top: 1px solid var(--line);
+}
+
+.oxilay-swatch::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--swatch);
+}
+
+.oxilay-brand-menu summary::-webkit-details-marker {
+	display: none;
+}
+
+.oxilay-brand-menu summary svg {
+	width: 11px;
+	height: 11px;
+	color: #c7c9d3;
+	margin-left: 3px;
+}
+
+.oxilay-page-menu summary::-webkit-details-marker {
+	display: none;
+}
+
+.oxilay-page-menu summary svg {
+	width: 13px;
+	height: 13px;
+}
+
+.oxilay-section fieldset select {
+	width: 100%;
+	max-width: none;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	min-height: 32px;
+	padding: 4px 7px;
+}
+
+.oxilay-fold > summary svg {
+	width: 14px;
+	height: 14px;
+	transform: rotate(-90deg);
+}
+
+.oxilay-item summary::before {
+	content: "+";
+}
+
+.oxilay-library section input {
+	padding: 3px 10px;
+	flex: 1;
+	min-width: 140px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+}
+
+.oxilay-icon-results button span {
+	display: grid;
+	place-items: center;
+	gap: 8px;
+}
+
+.oxilay-brand-menu .oxilay-options {
+	top: calc(100% + 6px);
+	width: 224px;
+	max-height: calc(100vh - 110px);
+	overflow: auto;
+	color: var(--text);
+	padding: 6px;
+	gap: 2px;
+	box-shadow: 0 8px 32px #15192530;
+}
+
+.oxilay-brand:hover {
+	background: #373942;
+	color: #fff;
+}
+
+.oxilay-status.error {
+	position: absolute;
+	top: 62px;
+	right: 16px;
+	max-width: min(440px, 90vw);
+	padding: 12px;
+	background: #fff2f0;
+	border: 1px solid #f3b9ae;
+	border-radius: 6px;
+	color: #982f23;
+	white-space: normal;
+	font-size: 13px;
+}
+
+.oxilay-scroll > .oxilay-field {
+	padding: 16px;
+}
+
+.oxilay-grid :is(svg, .dashicons) {
+	width: 25px;
+	height: 25px;
+	font-size: 23px;
+}
+
+.oxilay-style-field .oxilay-field {
+	margin: 6px 0;
+	flex: 1;
+}
+
+.oxilay-layout-controls [role="status"] {
+	color: var(--ox-ink);
+}
+
+:is(.preview, .collapsed) > .oxilay-sidebar {
+	visibility: hidden;
+}
+
+@media (max-width: 1050px) {
+
+	.oxilay-status:not(.error) {
+		display: none;
+	}
+}
+
+@media (max-width: 630px) {
+
+	.oxilay-status.error {
+		top: 104px;
+	}
+}
+
+.oxilay-sidebar:not([data-panel="Elements"]) {
+	grid-template-rows: 55px minmax(0, 1fr) 38px;
+}
+
+.oxilay-section > .oxilay-tabs {
+	position: sticky;
+	top: 0;
+	background: var(--surface);
+	margin: 0 -16px;
+	z-index: 2;
+	border-bottom: 1px solid var(--line);
+	gap: 0;
+}
+
+.oxilay-fold-body > :first-child {
+	margin-top: 0;
+}
+
+.oxilay-fold-body > :last-child {
+	margin-bottom: 0;
+}
+
+.oxilay-section .oxilay-field {
+	margin: 12px 0;
+	min-width: 0;
+	font-weight: 400;
+	color: var(--secondary);
+}
+
+.oxilay-sides .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+.oxilay-repeater > button:first-child {
+	margin-bottom: 10px;
+}
+
+.oxilay-item summary span {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.oxilay-item[open] {
+	padding-bottom: 10px;
+}
+
+.oxilay-item .oxilay-row {
+	flex-wrap: wrap;
+}
+
+.oxilay-moving .oxilay-tree-toggle {
+	pointer-events: none;
+}
+
+.oxilay-moving .oxilay-tree-end {
+	border-color: var(--ox-brand);
+}
+
+.oxilay-tree-node .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+@media (max-width: 1160px) {
+
+	.oxilay-status:not(.error) {
+		display: none;
+	}
+}
+
+.oxilay-section .oxilay-caption {
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.oxilay-library[open] {
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.oxilay-popup-fields[data-group="Typography"] {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 8px;
+}
+
+.oxilay-popup-fields[data-group="Typography"] > * {
+	grid-column: 1/-1;
+	margin: 0;
+}
+
+/* Paired light/dark tokens share a single reference in the document. */
+.oxilay-color-library > .oxilay-field {
+	margin-top: 0;
+}
+
+.oxilay-color-pair .oxilay-colors {
+	grid-template-columns: 25px minmax(0, 1fr);
+	gap: 1px;
+	min-width: 0;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: var(--field);
+	align-items: center;
+	padding: 2px;
+}
+
+.oxilay-color-library .oxilay-custom {
+	border-top: 1px solid var(--line);
+	padding-top: 4px;
+}
+
+@media (max-width: 1100px) {
+
+	.oxilay-status:not(.error) {
+		display: none;
+	}
+}
+
+.oxilay-colors:has(> .oxilay-global-trigger) {
+	grid-template-columns: 32px minmax(0, 1fr) 26px;
+}
+
+.oxilay-popover:has(> .oxilay-popup-fields) {
+	width: min(322px, calc(100vw - 12px));
+}
+
+.oxilay-group-row:has(.oxilay-group-global) {
+	gap: 5px;
+}
+
+.oxilay-caption .oxilay-preset-badge {
+	margin-left: auto;
+}
+
+.oxilay-preset-entry .oxilay-token-preview {
+	width: 32px;
+	background: var(--field);
+	border-color: var(--line);
+}
+
+.oxilay-preset-editor > .oxilay-field,
+.oxilay-preset-editor > .oxilay-device-bar {
+	margin: 12px 16px 4px;
+}
+
+.oxilay-popover .oxilay-effect {
+	padding: 12px;
+}
+
+.oxilay-splitter:is(:hover, :focus-visible),
+.oxilay-resizing .oxilay-splitter {
+	background: linear-gradient(
+		to right,
+		transparent 2px,
+		var(--ox-brand) 2px 4px,
+		transparent 4px
+	);
+}
+
+.oxilay-swatch:focus-within {
+	outline: 2px solid var(--ox-brand);
+	outline-offset: 1px;
+}
+
+.oxilay-color-pair .oxilay-swatch {
+	width: 20px;
+	height: 20px;
+	justify-self: center;
+	border-radius: 4px;
+}
+
+.oxilay-global-spacing .oxilay-site-note {
+	padding-bottom: 0;
+}
+
+.oxilay-brand-menu .oxilay-options svg {
+	width: 15px;
+	height: 15px;
+}
+
+.oxilay-page-menu summary:hover {
+	background: #373942;
+	color: #fff;
+}
+
+.oxilay-more[aria-expanded="true"] svg {
+	transform: rotate(180deg);
+}
+
+.oxilay-field :is(input:not([type="checkbox"]), select, textarea) {
+	width: 100%;
+	max-width: none;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	min-height: 32px;
+	padding: 4px 7px;
+}
+
+.oxilay-field input[type="checkbox"] {
+	align-self: flex-start;
+}
+
+.oxilay-measures input[type="range"] {
+	width: 100%;
+}
+
+.oxilay-row input[type="text"] {
+	flex: 1;
+	min-width: 60px;
+}
+
+.oxilay-fold > summary:hover,
+.oxilay-item summary:hover {
+	background: var(--field);
+}
+
+.oxilay-field:has(> input[type="checkbox"]) {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.oxilay-section .oxilay-field > select {
+	max-width: 58%;
+}
+
+.oxilay-control :is(input:not([type="range"]), select) {
+	max-width: 100%;
+	width: 100%;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	min-width: 0;
+	padding: 4px 7px;
+	height: 31px;
+	line-height: 1.2;
+}
+
+.oxilay-length input[type="range"] {
+	width: 100%;
+	min-width: 0;
+	accent-color: var(--ox-brand);
+	cursor: pointer;
+	height: 5px;
+}
+
+.oxilay-thumbnails img:only-child {
+	width: 100%;
+	height: 135px;
+	object-fit: contain;
+	background: var(--field);
+}
+
+.oxilay-item .oxilay-thumbnails img:only-child {
+	height: 80px;
+}
+
+.oxilay-tree-node[data-drop="before"]::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: var(--ox-brand);
+	z-index: 2;
+	pointer-events: none;
+	top: -1px;
+}
+
+@media (max-width: 820px) {
+
+	.oxilay-tools > button[aria-label="Page Settings"] {
+		display: none;
+	}
+}
+
+.oxilay-bg-options input[type="range"],
+.oxilay-scale input[type="range"] {
+	accent-color: var(--ox-brand);
+	min-width: 0;
+	flex: 1;
+}
+
+.oxilay-effect input[type="range"] {
+	width: 100%;
+	accent-color: var(--ox-brand);
+	height: 6px;
+}
+
+.oxilay-section input:not([type="checkbox"], [type="range"], [type="color"]) {
+	font-size: 12px;
+}
+
+.oxilay-section
+	:is(input:not([type="range"], [type="checkbox"]), select, textarea) {
+	background-color: var(--field);
+	border-color: var(--line);
+}
+
+.oxilay-group-row:hover > span {
+	color: var(--ox-ink);
+}
+
+.oxilay-site h3.oxilay-settings-category {
+	color: var(--muted);
+	font-size: 10px;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+	font-weight: 700;
+	background: var(--field);
+	margin: 0 -16px;
+	padding: 12px 16px;
+	border-block: 1px solid var(--line);
+}
+
+.oxilay-preset-entry:hover strong {
+	color: var(--ox-ink);
+}
+
+.oxilay-popup-fields .oxilay-field:has(> select) {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.oxilay-popup-fields .oxilay-field > select {
+	max-width: 58%;
+}
+
+.oxilay-popup-fields input[type="range"] {
+	min-width: 0;
+}
+
+.oxilay-popover input:not([type="range"], [type="checkbox"]) {
+	width: 100%;
+	min-height: 32px;
+	border: 1px solid var(--line);
+	background-color: var(--field);
+	border-radius: 5px;
+}
+
+.oxilay-popover .oxilay-effect label {
+	grid-template-columns: 70px minmax(0, 1fr) 34px;
+	gap: 6px;
+	min-height: 26px;
+}
+
+.oxilay-popover .oxilay-filter label {
+	grid-template-columns: 82px minmax(0, 1fr) 55px;
+}
+
+.oxilay-swatch[data-state="default"]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		135deg,
+		transparent calc(50% - 1px),
+		#ce373b calc(50% - 1px) calc(50% + 1px),
+		transparent calc(50% + 1px)
+	);
+}
+
+.oxilay-brand-menu[open] summary svg {
+	transform: rotate(180deg);
+}
+
+.oxilay-fold[open] > summary svg {
+	transform: none;
+}
+
+.oxilay-item[open] summary::before {
+	content: "−";
+}
+
+.oxilay-color-pair .oxilay-colors input::placeholder {
+	color: var(--muted);
+}
+
+.oxilay-global-options button span:not(.oxilay-token-preview) {
+	overflow-wrap: anywhere;
+}
+
+.oxilay-brand-menu[open] .oxilay-brand {
+	background: #373942;
+	color: #fff;
+}
+
+.oxilay-section .oxilay-grid-options .oxilay-field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 76px 18px;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	color: var(--secondary);
+	margin: 12px 0;
+}
+
+.oxilay-sidebar:not([data-panel="Elements"]) .oxilay-panel-header {
+	padding: 0 12px 0 18px;
+}
+
+.oxilay-tree-toggle[aria-expanded="false"] .oxilay-icon {
+	transform: rotate(-90deg);
+}
+
+.oxilay-control[data-property="justify-content"] .oxilay-choices {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+}
+
+.oxilay-fold[open] .oxilay-group-value {
+	visibility: hidden;
+}
+
+.oxilay-fold[data-group="Global Fonts"] > .oxilay-fold-body {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 8px;
+}
+
+.oxilay-fold[data-group="Global Fonts"] > .oxilay-fold-body > * {
+	grid-column: 1/-1;
+	margin: 0;
+}
+
+.oxilay-popup-fields[data-group="Typography"]
+	> :is(
+		[data-property="font-weight"],
+		[data-property="text-transform"],
+		[data-property="font-style"],
+		[data-property="text-decoration"]
+	) {
+	grid-column: auto;
+}
+
+.oxilay-color-pair .oxilay-colors:focus-within {
+	border-color: var(--ox-brand);
+}
+
+.oxilay-color-pair .oxilay-colors:has(:invalid) {
+	border-color: #ce3434;
+}
+
+.oxilay-section > .oxilay-control:has(.oxilay-edit-effect) {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 46px;
+	margin: 0;
+	border-bottom: 1px solid var(--line);
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text);
+}
+
+.oxilay-preset-editor > .oxilay-field:has([type="checkbox"]) {
+	justify-content: space-between;
+}
+
+.oxilay-site .oxilay-preset-list + .oxilay-add-global {
+	margin-top: 12px;
+}
+
+.oxilay-popup-fields > .oxilay-control:first-child {
+	margin-top: 0;
+}
+
+.oxilay-popup-fields > .oxilay-control:last-child {
+	margin-bottom: 0;
+}
+
+.oxilay-notice .oxilay-row:empty {
+	display: none;
+}
+
+.oxilay-sidebar:not([data-panel="Elements"]) .oxilay-panel-header h2 {
+	font-size: 15px;
+	line-height: 18px;
+	margin: 0;
+	max-width: 220px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oxilay-branch:has(> .oxilay-tree-node[data-drop="after"])::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: var(--ox-brand);
+	z-index: 2;
+	pointer-events: none;
+	bottom: -1px;
+}
+
+.oxilay-control .oxilay-scale input[type="number"] {
+	width: 80px;
+}
+
+.oxilay-section .oxilay-fold[open] > summary {
+	color: var(--text);
+}
+
+.oxilay-popover
+	.oxilay-effect
+	label:is(:has(select), :has(input[type="color"])) {
+	grid-template-columns: 70px minmax(0, 1fr);
+}
+
+.oxilay-group-row:has(.oxilay-reset[hidden]) .oxilay-group-global {
+	margin-left: 25px;
+}
+
+@media (max-width: 820px) {
+
+	.oxilay-group-row:has(.oxilay-reset[hidden]) .oxilay-group-global {
+		margin-left: 0;
+	}
+}
+
+.oxilay-section > .oxilay-control > .oxilay-caption:has(.oxilay-edit-effect) {
+	flex: 1;
+	font-size: 12px;
+	margin: 0;
+	font-weight: 500;
+}
+
+.oxilay-fold-body:has(> [data-property="border-style"][data-style="none"])
+	> :is([data-property="border-width"], [data-property="border-color"]) {
+	display: none;
+}
+
+.oxilay-section
+	.oxilay-field:has(> select, .oxilay-field > input[type="checkbox"]) {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.oxilay-fold-body:has(.oxilay-background:not([data-mode="image"]))
+	> [data-property^="background-"]:not(
+		[data-property="background-image"],
+		[data-property="background-color"]
+	) {
+	display: none;
+}
+
+#oxilay-editor {
+	--surface: #fff;
+	--field: #f7f8fa;
+	--text: #20232e;
+	--secondary: #484f5e;
+	--ox-brand: #eb5b25;
+	--ox-ink: #a9370d;
+	--ox-light: #fff2eb;
+	--ox-edge: #ffa987;
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	display: grid;
+	grid-template: 56px minmax(0, 1fr) / var(--panel-width) minmax(0, 1fr);
+	background: var(--surface);
+	color: var(--text);
+	font:
+		13px/1.45 Arial,
+		sans-serif;
+	--panel-width: 324px;
+	--muted: #646b78;
+	--line: #e1e3e8;
+	font-family: Inter, system-ui, sans-serif;
+}
+
+#oxilay-editor * {
+	box-sizing: border-box;
+}
+
+@media (max-width: 820px) {
+
+	#oxilay-editor {
+		--panel-width: min(48vw, 285px);
+	}
+}
+
+@media (max-width: 630px) {
+
+	#oxilay-editor {
+		grid-template-rows: 98px minmax(0, 1fr);
+		--panel-width: min(65vw, 270px);
+	}
+}
+
+@media (min-width: 821px) {
+
+	#oxilay-editor {
+		--panel-width: min(48vw, var(--ox-width, 324px));
+	}
+}
+
+body:has(#oxilay-editor) {
+	overflow: hidden;
+}
+
+#oxilay-editor :is(button, input, select, textarea) {
+	font: inherit;
+	margin: 0;
+}
+
+#oxilay-editor a {
+	color: inherit;
+	text-decoration: none;
+}
+
+#oxilay-editor button {
+	cursor: pointer;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	color: var(--text);
+	min-height: 32px;
+	padding: 5px 9px;
+}
+
+#oxilay-editor [hidden] {
+	display: none !important;
+}
+
+#oxilay-editor .oxilay-tool {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 0;
+	border-radius: 5px;
+	background: transparent;
+	color: inherit;
+}
+
+#oxilay-editor .oxilay-primary {
+	height: 34px;
+	padding: 0 15px;
+	border: 0;
+	border-radius: 5px;
+	background: var(--ox-brand);
+	color: #21130d;
+	font-weight: 600;
+}
+
+#oxilay-editor .oxilay-more {
+	margin-top: 12px;
+	padding: 0;
+	border: 0;
+	background: none;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-delete {
+	margin-top: 20px;
+	color: #a92a39;
+}
+
+#oxilay-editor:is(.preview, .collapsed) {
+	grid-template-columns: 0 1fr;
+}
+
+@media (max-width: 630px) {
+
+	#oxilay-editor .oxilay-tool {
+		width: 28px;
+	}
+
+	#oxilay-editor .oxilay-primary {
+		padding: 0 7px;
+		font-size: 12px;
+	}
+}
+
+#oxilay-editor .oxilay-reset {
+	font-size: 15px;
+	line-height: 16px;
+	min-height: 18px;
+	padding: 0 3px;
+	background: none;
+	border: none;
+	color: var(--muted);
+}
+
+#oxilay-editor .oxilay-tree-node {
+	display: flex;
+	gap: 7px;
+	align-items: center;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	border-radius: 0;
+	height: 38px;
+}
+
+#oxilay-editor .oxilay-tree-toggle {
+	position: absolute;
+	z-index: 1;
+	top: 6px;
+	left: var(--tree-indent);
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--secondary);
+}
+
+#oxilay-editor .oxilay-icon {
+	width: 15px;
+	height: 15px;
+}
+
+#oxilay-editor .oxilay-add-global {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	background: var(--ox-light);
+	border: 0;
+	color: var(--ox-ink);
+	font-weight: 600;
+	margin-top: 8px;
+	width: 100%;
+}
+
+#oxilay-editor .oxilay-icon-open {
+	flex: 1;
+	min-width: 0;
+	min-height: 68px;
+	background-color: var(--field);
+}
+
+/* Editor palette only. The page lives in its own document. */
+#oxilay-editor[data-theme="dark"] {
+	color-scheme: dark;
+	--surface: #202226;
+	--field: #2c2f35;
+	--line: #40434a;
+	--text: #f3f4f6;
+	--secondary: #d2d5db;
+	--muted: #a9afb9;
+	--ox-light: #422d27;
+	--ox-ink: #ff996c;
+	--ox-edge: #ab5b39;
+}
+
+#oxilay-editor .oxilay-themes {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 7px;
+}
+
+#oxilay-editor :is(.oxilay-global-trigger, .oxilay-edit-effect) {
+	display: grid;
+	place-items: center;
+	width: 25px;
+	min-height: 24px;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	color: var(--muted);
+	background: var(--field);
+}
+
+#oxilay-editor .oxilay-unlink {
+	width: 100%;
+	margin-top: 10px;
+}
+
+#oxilay-editor .oxilay-rename {
+	display: block;
+	width: calc(100% - 32px - var(--tree-indent));
+	margin-left: calc(30px + var(--tree-indent));
+	height: 38px;
+}
+
+body:has(#oxilay-editor) .media-modal {
+	z-index: 160001;
+}
+
+body:has(#oxilay-editor) .media-modal-backdrop {
+	z-index: 160000;
+}
+
+#oxilay-editor :is(a, button, summary):focus-visible {
+	outline: 2px solid var(--ox-brand);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+#oxilay-editor button:is(:hover, [aria-pressed="true"]) {
+	background: var(--ox-light);
+	border-color: var(--ox-edge);
+	color: var(--ox-ink);
+}
+
+#oxilay-editor button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+#oxilay-editor .oxilay-options button {
+	text-align: left;
+	border: 0;
+}
+
+#oxilay-editor .oxilay-panel-footer a {
+	transition: none;
+	color: var(--secondary);
+}
+
+#oxilay-editor .oxilay-search input {
+	width: 100%;
+	height: 42px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	padding: 0 10px 0 34px;
+	background: var(--surface);
+}
+
+#oxilay-editor :is(input, textarea, select):focus {
+	border-color: var(--ox-brand);
+	box-shadow: 0 0 0 1px var(--ox-brand);
+	outline: 0;
+}
+
+#oxilay-editor .oxilay-grid button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-height: 84px;
+	font-size: 11px;
+	font-weight: 600;
+	cursor: grab;
+	overflow-wrap: anywhere;
+}
+
+#oxilay-editor .oxilay-tabs button {
+	flex: 1;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	padding: 13px 6px;
+	font-weight: 600;
+	min-width: 0;
+	color: var(--secondary);
+	display: flex;
+	gap: 7px;
+	align-items: center;
+	justify-content: center;
+}
+
+#oxilay-editor .oxilay-style-field button {
+	margin-bottom: 6px;
+}
+
+@media (max-width: 630px) {
+
+	#oxilay-editor .oxilay-grid button {
+		padding-inline: 4px;
+	}
+}
+
+#oxilay-editor .oxilay-device-bar button {
+	width: 35px;
+	height: 27px;
+	min-height: 0;
+}
+
+#oxilay-editor .oxilay-choices button {
+	flex: 1;
+	min-width: 0;
+	min-height: 30px;
+	border: 0;
+	border-radius: 0;
+	padding: 5px 2px;
+	font-size: 11px;
+	display: grid;
+	place-items: center;
+}
+
+#oxilay-editor [data-property="flex-direction"] button {
+	font-size: 18px;
+}
+
+#oxilay-editor [data-property="justify-content"] button {
+	font-size: 13px;
+}
+
+#oxilay-editor .oxilay-sides button {
+	align-self: start;
+	padding: 0;
+	min-height: 31px;
+}
+
+#oxilay-editor .oxilay-site-actions button {
+	flex: auto;
+}
+
+#oxilay-editor .oxilay-context button {
+	border: none;
+	text-align: left;
+	font-size: 12px;
+	padding: 7px 11px;
+}
+
+#oxilay-editor summary > .oxilay-reset {
+	margin-left: auto;
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-global-item button {
+	padding: 0;
+	border: 0;
+	min-height: 25px;
+	display: grid;
+	place-items: center;
+	color: var(--muted);
+}
+
+#oxilay-editor .oxilay-icon-preview svg {
+	width: 26px;
+	height: 26px;
+}
+
+#oxilay-editor .oxilay-icon-results button {
+	min-width: 0;
+	height: 82px;
+	padding: 6px;
+}
+
+#oxilay-editor .oxilay-icon-results svg {
+	width: 26px;
+	height: 26px;
+}
+
+#oxilay-editor .oxilay-mode-options button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+}
+
+#oxilay-editor :is(.oxilay-pair-head, .oxilay-mode-options) svg {
+	width: 12px;
+	height: 12px;
+}
+
+#oxilay-editor .oxilay-pair-name button {
+	justify-self: end;
+	grid-column: 1;
+}
+
+#oxilay-editor .oxilay-pair-name input {
+	grid-column: 1/-1;
+	min-width: 0;
+	width: calc(100% - 60px);
+	padding: 3px 6px;
+	min-height: 26px;
+	font-weight: 600;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	color: var(--text);
+	background: var(--field);
+}
+
+@media (max-width: 820px) {
+
+	#oxilay-editor .oxilay-mode-options svg {
+		display: none;
+	}
+}
+
+#oxilay-editor[data-theme="dark"] select {
+	appearance: auto;
+	background-image: none;
+	padding-right: 5px;
+}
+
+#oxilay-editor .oxilay-themes button {
+	display: grid;
+	gap: 9px;
+	place-items: center;
+	height: 78px;
+	font-weight: 600;
+}
+
+#oxilay-editor .oxilay-themes svg {
+	width: 21px;
+	height: 21px;
+}
+
+#oxilay-editor :is(.oxilay-global-trigger, .oxilay-edit-effect) svg {
+	width: 13px;
+	height: 13px;
+}
+
+#oxilay-editor .oxilay-global-options button {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr) 16px;
+	align-items: center;
+	gap: 10px;
+	text-align: left;
+	padding: 7px 8px;
+	border: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+#oxilay-editor .oxilay-effect-size select {
+	padding-right: 18px;
+}
+
+#oxilay-editor .oxilay-length select {
+	padding-inline: 5px 17px;
+}
+
+#oxilay-editor .oxilay-side select {
+	width: 100%;
+	font-size: 11px;
+	padding: 1px 14px 1px 3px;
+	min-height: 25px;
+	height: 25px;
+	background-position: right 2px center;
+	background-size: 12px;
+}
+
+#oxilay-editor .oxilay-sides input {
+	min-width: 0;
+	padding-inline: 2px;
+	font-size: 11px;
+}
+
+#oxilay-editor .oxilay-notice a {
+	color: var(--ox-ink);
+	text-decoration: underline;
+}
+
+#oxilay-editor .oxilay-version button {
+	font-size: 12px;
+	justify-self: start;
+	margin-top: 4px;
+}
+
+#oxilay-editor .oxilay-tree-actions button {
+	min-height: 27px;
+	font-size: 11px;
+}
+
+#oxilay-editor .oxilay-finder input {
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--line);
+	flex: 1;
+	padding: 5px 10px;
+	min-width: 0;
+}
+
+#oxilay-editor .oxilay-find-results button {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	border: 0;
+	text-align: left;
+	padding: 10px 12px;
+}
+
+#oxilay-editor .oxilay-override-note button {
+	justify-self: start;
+	min-height: 24px;
+	border: none;
+	background: none;
+	padding: 0;
+	color: var(--ox-ink);
+	text-decoration: underline;
+	font-weight: 600;
+}
+
+#oxilay-editor button.oxilay-swatch {
+	padding: 0;
+	min-height: 0;
+	background: repeating-conic-gradient(#cbd0d7 0 25%, #fff 0 50%) 0 0/10px
+		10px;
+}
+
+#oxilay-editor .oxilay-tabs button svg {
+	width: 13px;
+	height: 13px;
+}
+
+#oxilay-editor .oxilay-pair-name input + button {
+	grid-column: 2;
+	margin-right: 26px;
+	border: 0;
+	min-height: 24px;
+	padding: 4px;
+	color: var(--secondary);
+}
+
+@media (max-width: 820px) {
+
+	#oxilay-editor .oxilay-tabs button svg {
+		display: none;
+	}
+}
+
+#oxilay-editor[data-theme="dark"] :is(input, textarea)::placeholder {
+	color: var(--muted);
+}
+
+#oxilay-editor .oxilay-popover header button {
+	display: grid;
+	place-items: center;
+	border: 0;
+	min-height: 24px;
+	padding: 4px;
+}
+
+#oxilay-editor .oxilay-global-options button small {
+	display: block;
+	font-weight: 400;
+	font-size: 11px;
+	color: var(--secondary);
+}
+
+#oxilay-editor .oxilay-pair-name input + button svg {
+	width: 12px;
+	height: 12px;
+}
+
+#oxilay-editor .oxilay-segment [aria-pressed="true"] {
+	background: #383947;
+	box-shadow: inset 0 -2px var(--ox-brand);
+	color: #ffae8b;
+}
+
+#oxilay-editor .oxilay-primary:disabled {
+	background: #584038;
+	opacity: 1;
+	color: #ffd6c4;
+}
+
+#oxilay-editor .oxilay-tabs [aria-pressed="true"] {
+	background: var(--ox-light);
+	color: var(--ox-ink);
+	border-bottom-color: var(--ox-brand);
+}
+
+#oxilay-editor .oxilay-reset:hover {
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-element-actions .oxilay-delete {
+	margin: 0;
+}
+
+#oxilay-editor .oxilay-tree-node[draggable="true"] {
+	cursor: grab;
+	user-select: none;
+	position: relative;
+	padding-left: calc(var(--tree-indent) + 29px);
+}
+
+#oxilay-editor .oxilay-tree-toggle:hover {
+	color: var(--ox-ink);
+	background: var(--ox-light);
+}
+
+#oxilay-editor .oxilay-tree-toggle .oxilay-icon {
+	width: 11px;
+	height: 11px;
+}
+
+#oxilay-editor .oxilay-moving [data-drop="inside"] {
+	color: var(--ox-ink);
+	background: var(--ox-light);
+	box-shadow: inset 0 0 0 2px var(--ox-brand);
+	border-radius: 5px;
+}
+
+@media (max-width: 960px) {
+
+	#oxilay-editor .oxilay-tools .oxilay-tool {
+		width: 28px;
+	}
+}
+
+#oxilay-editor .oxilay-grid .oxilay-icon {
+	width: 22px;
+	height: 22px;
+}
+
+#oxilay-editor .oxilay-tool[aria-pressed="true"] {
+	color: var(--ox-ink);
+	background: var(--ox-light);
+}
+
+#oxilay-editor .oxilay-reset .oxilay-icon {
+	width: 11px;
+	height: 11px;
+}
+
+#oxilay-editor .oxilay-group-value + .oxilay-reset {
+	margin-left: 0;
+}
+
+#oxilay-editor[data-theme="dark"] .oxilay-stage {
+	background: #383c43;
+}
+
+#oxilay-editor
+	:is(.oxilay-global-trigger, .oxilay-edit-effect):is(
+		[data-linked="true"],
+		[aria-expanded="true"],
+		:hover
+	) {
+	background: var(--ox-light);
+	color: var(--ox-ink);
+	border-color: var(--ox-edge);
+}
+
+#oxilay-editor .oxilay-caption .oxilay-edit-effect {
+	margin-left: auto;
+}
+
+#oxilay-editor .oxilay-preset-editor > .oxilay-delete {
+	margin: 0 16px 14px;
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-caption > .oxilay-unit,
+#oxilay-editor .oxilay-token-size > .oxilay-unit {
+	width: 60px;
+	min-height: 25px;
+	line-height: 1.2;
+	font-size: 11px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 2px 17px 2px 6px;
+	margin-left: auto;
+	color: var(--secondary);
+}
+
+#oxilay-editor .oxilay-notice > .oxilay-tool {
+	position: absolute;
+	right: 9px;
+	top: 10px;
+}
+
+@media (min-width: 821px) {
+
+	#oxilay-editor:not(.collapsed, .preview) .oxilay-splitter {
+		display: block;
+		position: absolute;
+		top: 56px;
+		bottom: 0;
+		width: 7px;
+		left: calc(var(--panel-width) - 4px);
+		z-index: 2;
+		cursor: col-resize;
+		touch-action: none;
+	}
+}
+
+#oxilay-editor .oxilay-brand-menu .oxilay-options :is(a, button) {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border-radius: 5px;
+	padding: 9px 12px;
+	min-height: 38px;
+}
+
+#oxilay-editor .oxilay-panel-footer a:hover {
+	text-decoration: underline;
+}
+
+#oxilay-editor .oxilay-tabs button[aria-pressed="true"] {
+	border-color: var(--ox-brand);
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-choices button[aria-pressed="true"] {
+	background: var(--ox-light);
+	color: var(--ox-ink);
+	font-weight: 600;
+}
+
+#oxilay-editor .oxilay-field input[type="checkbox"] {
+	appearance: none;
+	position: relative;
+	width: 34px;
+	height: 19px;
+	border: none;
+	background: #ccd1dc;
+	border-radius: 16px;
+	align-self: center;
+	box-shadow: none;
+}
+
+#oxilay-editor .oxilay-site-actions button:disabled {
+	color: var(--muted);
+	background: var(--field);
+	opacity: 1;
+}
+
+#oxilay-editor .oxilay-context button:last-child {
+	color: #b11e38;
+}
+
+#oxilay-editor .oxilay-fold summary > .oxilay-icon {
+	width: 10px;
+	height: 10px;
+	color: var(--muted);
+}
+
+#oxilay-editor .oxilay-global-item button:hover {
+	color: var(--ox-ink);
+}
+
+#oxilay-editor .oxilay-global-item input:not([type="color"]) {
+	width: 100%;
+	min-height: 26px;
+	line-height: 1.2;
+	border-radius: 5px;
+	font-size: 12px;
+}
+
+#oxilay-editor .oxilay-tabs.compact button {
+	padding-inline: 2px;
+	font-size: 12px;
+}
+
+@media (max-width: 630px) {
+
+	#oxilay-editor .oxilay-tabs.compact button {
+		font-size: 11px;
+		flex: 1 1 42%;
+	}
+}
+
+#oxilay-editor .oxilay-mode-options button:first-child {
+	flex: 1.5;
+}
+
+#oxilay-editor .oxilay-pair-name button:last-child {
+	grid-column: 2;
+}
+
+#oxilay-editor .oxilay-color-pair .oxilay-colors input {
+	border: none;
+	background: transparent;
+	min-height: 26px;
+	height: 26px;
+	padding: 0 2px;
+	border-radius: 4px;
+	min-width: 0;
+	width: 100%;
+	font-size: 12px;
+	line-height: 1.2;
+	color: var(--text);
+}
+
+#oxilay-editor[data-theme="dark"]
+	:is(input:not([type="range"], [type="checkbox"]), select, textarea) {
+	background-color: var(--field);
+	border-color: var(--line);
+	color: var(--text);
+	box-shadow: none;
+}
+
+#oxilay-editor[data-theme="dark"] :is(input, select, textarea):focus {
+	outline: 1px solid var(--ox-brand);
+}
+
+#oxilay-editor .oxilay-themes button[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 1px var(--ox-brand);
+}
+
+#oxilay-editor .oxilay-effect-size :is(select, input[type="number"]) {
+	min-width: 0;
+	padding: 3px 4px;
+}
+
+#oxilay-editor .oxilay-filter input[type="number"] {
+	padding: 3px 5px;
+	width: 100%;
+	text-align: right;
+}
+
+#oxilay-editor .oxilay-length input[type="number"] {
+	min-width: 0;
+	padding-inline: 5px;
+	width: 100%;
+}
+
+#oxilay-editor .oxilay-find-results button:focus-visible {
+	background: var(--ox-light);
+}
+
+#oxilay-editor button.oxilay-swatch:hover {
+	padding: 0;
+	min-height: 0;
+	background: repeating-conic-gradient(#cbd0d7 0 25%, #fff 0 50%) 0 0/10px
+		10px;
+}
+
+#oxilay-editor .oxilay-field input[type="checkbox"]::before {
+	position: absolute;
+	content: "";
+	left: 3px;
+	top: 3px;
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	margin: 0;
+	background: #fff;
+}
+
+#oxilay-editor .oxilay-toolbar .oxilay-tool:disabled {
+	background: none;
+	color: inherit;
+}
+
+#oxilay-editor .oxilay-primary:enabled:hover {
+	background: #ff8652;
+	color: #27140c;
+}
+
+#oxilay-editor .oxilay-tree-node[draggable="true"]:active {
+	cursor: grabbing;
+}
+
+#oxilay-editor .oxilay-toolbar .oxilay-tool[aria-pressed="true"] {
+	color: #ffae8b;
+	background: #3e302d;
+}
+
+#oxilay-editor .oxilay-caption:has(> .oxilay-global-trigger) .oxilay-reset {
+	margin-left: auto;
+}
+
+#oxilay-editor .oxilay-caption:has(.oxilay-group-global) .oxilay-reset {
+	margin-left: 0;
+}
+
+#oxilay-editor .oxilay-caption > .oxilay-unit + .oxilay-reset {
+	margin-left: 0;
+}
+
+#oxilay-editor
+	.oxilay-brand-menu
+	.oxilay-options
+	:is(a:hover, button[aria-current="true"]) {
+	color: var(--ox-ink);
+	background: var(--ox-light);
+}
+
+#oxilay-editor .oxilay-field input[type="checkbox"]:checked {
+	background: var(--ox-brand);
+}
+
+#oxilay-editor .oxilay-field input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--ox-edge);
+	outline-offset: 2px;
+}
+
+#oxilay-editor .oxilay-center button[data-mode]:not([data-mode="default"]) {
+	background: #383947;
+	color: #ffae8b;
+	box-shadow: inset 0 -2px var(--ox-brand);
+}
+
+#oxilay-editor[data-theme="dark"]
+	:is(.oxilay-delete, .oxilay-context button:last-child) {
+	color: #ff969e;
+}
+
+#oxilay-editor
+	:is(.oxilay-version, .oxilay-notice)
+	.oxilay-row
+	button:first-child {
+	color: var(--ox-ink);
+	background: var(--ox-light);
+	border-color: var(--ox-edge);
+}
+
+#oxilay-editor .oxilay-field input[type="checkbox"]:checked::before {
+	left: 18px;
+}
+
+#oxilay-editor .oxilay-toolbar .oxilay-tool:hover:not(:disabled) {
+	background: #373942;
+	color: #fff;
+}
+
+#oxilay-editor
+	.oxilay-caption:has(.oxilay-preset-badge:not([hidden]))
+	.oxilay-edit-effect {
+	margin-left: 0;
+}
+
+#oxilay-editor
+	.oxilay-global-item
+	input:first-child:not([type="color"]):not(:focus) {
+	font-weight: 600;
+	background: transparent;
+	border-color: transparent;
+}
+
+#oxilay-editor[data-theme="dark"]
+	.oxilay-field
+	input[type="checkbox"]:not(:checked) {
+	background: #5a606b;
+}
+
+body:has(#oxilay-editor) #wpadminbar {
+	display: none;
+}
+
+#oxilay-editor .oxilay-transfer {
+	padding: 22px;
+}
+
+#oxilay-editor .oxilay-transfer textarea {
+	width: 100%;
+	margin-bottom: 12px;
+}
+
+#oxilay-editor .oxilay-context {
+	max-height: calc(100vh - 16px);
+	overflow: auto;
+}
