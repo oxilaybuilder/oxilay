@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 228 228" width="64" height="64" role="img" aria-label="Loading">
+  <title>Oxilay - Modular Wave</title>
+  <style>
+    .piece{animation:ox-wave 1.2s ease-in-out infinite;animation-delay:var(--delay)}@keyframes ox-wave{0%,100%{opacity:.25}35%{opacity:1}70%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){.piece,.mark{animation:none!important;opacity:1;transform:none}}
+  </style>
+  <g class="mark" fill="#EB5B25">
+    <g transform="rotate(0 102 102)"><path class="piece" style="--delay:-0.90s" d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z"/></g>
+    <g transform="rotate(90 102 102)"><path class="piece" style="--delay:-0.60s" d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z"/></g>
+    <g transform="rotate(180 102 102)"><path class="piece" style="--delay:-0.30s" d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z"/></g>
+    <g transform="rotate(270 102 102)"><path class="piece" style="--delay:-0.00s" d="M 0,62 A 62,62 0 0 1 62,0 H 130 Q 134,0 134,4 V 58 Q 134,62 130,62 Z"/></g>
+  </g>
+</svg>

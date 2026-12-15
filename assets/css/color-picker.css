@@ -1,0 +1,207 @@
+/* Shared picker. The editor provides its own nested dialog shell. */
+#oxilay-admin dialog.ox-spectrum-dialog {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	padding: 0;
+	width: min(302px, 100vw - 12px);
+	overflow: auto;
+	max-height: calc(100vh - 12px);
+	border: 1px solid var(--ox-line);
+	border-radius: 8px;
+	box-shadow: 0 10px 45px #161e2a33;
+}
+
+#oxilay-admin .ox-spectrum-dialog::backdrop {
+	background: transparent;
+}
+
+#oxilay-admin .ox-spectrum-dialog .ox-head {
+	padding: 4px 10px 4px 14px;
+	margin: 0;
+	border-block-end: 1px solid var(--ox-line);
+}
+
+.ox-spectrum {
+	--picker-line: var(--line, var(--ox-line));
+	--picker-fill: var(--field, var(--ox-paper));
+	--checker: repeating-conic-gradient(#bfc5cd 0 25%, #fff 0 50%) 0 0/10px 10px;
+	display: grid;
+	gap: 14px;
+	padding: 14px;
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr);
+	font-size: 12px;
+}
+
+.ox-spectrum-map {
+	position: relative;
+	height: clamp(105px, 23vh, 164px);
+	border-radius: 5px;
+	cursor: crosshair;
+	touch-action: none;
+	background: linear-gradient(transparent, #000),
+		linear-gradient(90deg, #fff, transparent), hsl(var(--hue), 100%, 50%);
+}
+
+.ox-spectrum-map span {
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	translate: -50% -50%;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 1px #0006,
+		0 1px 4px #0006;
+	pointer-events: none;
+}
+
+.ox-spectrum-map:focus-visible {
+	outline: 2px solid var(--ox-brand);
+	outline-offset: 4px;
+}
+
+.ox-spectrum-bars {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: 54px minmax(0, 1fr);
+	align-items: center;
+}
+
+.ox-spectrum-proof {
+	display: flex;
+	grid-row: span 2;
+	border-radius: 4px;
+	overflow: hidden;
+	height: 100%;
+	background: var(--checker);
+}
+
+.ox-spectrum-alpha {
+	background: var(--checker);
+	border-radius: 20px;
+}
+
+.ox-spectrum-values,
+.ox-spectrum-model,
+.ox-spectrum-actions,
+.ox-spectrum-model label {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.ox-spectrum-model {
+	justify-content: space-between;
+}
+
+.ox-spectrum-values label {
+	display: grid;
+	min-width: 0;
+	gap: 5px;
+	flex: 1;
+	font-size: 11px;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum :is(input, select, button) {
+	border-radius: 4px;
+	box-shadow: none;
+	margin: 0;
+	font-size: 12px;
+	font-family: inherit;
+	background: var(--picker-fill);
+	color: inherit;
+	min-height: 32px;
+	min-width: 0;
+	border: 1px solid var(--picker-line);
+	padding: 3px 7px;
+	line-height: 1.3;
+	width: 100%;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum select {
+	appearance: auto;
+	width: 84px;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum-model input {
+	width: 60px;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum input[type="range"] {
+	display: block;
+	appearance: none;
+	height: 14px;
+	min-height: 0;
+	cursor: pointer;
+	padding: 0;
+	border: none;
+	border-radius: 20px;
+	background: linear-gradient(to right, transparent, var(--solid));
+	direction: ltr;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum input.ox-spectrum-hue {
+	background: linear-gradient(
+		to right,
+		#f00,
+		#ff0,
+		#0f0,
+		#0ff,
+		#00f,
+		#f0f,
+		#f00
+	);
+}
+
+.ox-spectrum input::-webkit-slider-thumb {
+	appearance: none;
+	width: 16px;
+	height: 16px;
+	background: transparent;
+	border-radius: 50%;
+	border: 3px solid #fff;
+	box-shadow:
+		0 0 0 1px #0005,
+		0 2px 4px #0004;
+}
+
+.ox-spectrum input::-moz-range-thumb {
+	width: 11px;
+	height: 11px;
+	background: transparent;
+	border-radius: 50%;
+	border: 3px solid #fff;
+	box-shadow: 0 0 0 1px #0005;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum-proof :is(button, span) {
+	width: 50%;
+	background: var(--chip);
+	border: none;
+	border-radius: 0;
+	min-height: 0;
+	padding: 0;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum-actions button {
+	width: auto;
+	flex: auto;
+}
+
+:is(#oxilay-admin, #oxilay-editor) .ox-spectrum-actions button:hover {
+	border-color: var(--ox-brand);
+}
+
+#oxilay-admin .ox-spectrum-model label {
+	display: flex;
+	align-items: center;
+	margin: 0;
+}
+
+#oxilay-admin .ox-spectrum-values label {
+	margin: 0;
+	display: grid;
+	min-width: 0;
+}

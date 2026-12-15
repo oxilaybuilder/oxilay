@@ -1,0 +1,51 @@
+name: Build and release Oxilay
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oxilay-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Rust with WebAssembly target
+        run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+      - name: Compile Rust, run tests and package WordPress plugin
+        env:
+          RUSTUP_TOOLCHAIN: 1.100.1
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          python3 build-release.py --tag "$GITHUB_REF_NAME"
+          cd dist
+          sha256sum --check "oxilay-${GITHUB_REF_NAME#v}.zip.sha256"
+      - name: Publish verified installable archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          file="oxilay-$version.zip"
+          notes="docs/release-$version.md"
+          printf 'Upload **%s** in WordPress under Plugins → Add Plugin → Upload Plugin. The GitHub source archives require a separate Rust build.\n\n' "$file" > "$RUNNER_TEMP/notes.md"
+          if [[ -f "$notes" ]]; then
+            cat "$notes" >> "$RUNNER_TEMP/notes.md"
+          fi
+          flags=()
+          if [[ "$version" == 0.* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Oxilay $version" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}" \
+            "dist/$file" "dist/$file.sha256"
