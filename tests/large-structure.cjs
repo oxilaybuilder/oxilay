@@ -78,9 +78,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 		const tree = page.locator( '.oxilay-tree' );
 		const open = async () => {
 			await page
-				.getByText(
-					OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-					{ exact: true }
+				.locator(
+					'#oxilay-editor[data-engine="' +
+						( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+						'"]'
 				)
 				.waitFor();
 			await btn( 'Structure' ).click();

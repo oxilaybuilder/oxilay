@@ -247,11 +247,23 @@ function oxilay_widget_html( $type, $p, $post_id, $panels = array() ) {
 		case 'site-logo':
 			return '<a href="' . esc_url( home_url( '/' ) ) . '">' . oxilay_image( get_theme_mod( 'custom_logo' ), $size ) . '</a>';
 		case 'mode-toggle':
-			$caption = trim( $p['label'] ) ? trim( $p['label'] ) : 'Dark mode';
-			return '<button type="button" role="switch" aria-checked="false" aria-label="' . esc_attr( $caption ) . '" data-oxilay-toggle data-part="button">'
-				. '<span data-part="track" aria-hidden="true"><span data-part="icon">' . oxilay_icon_html( 'fa:solid:sun' ) . '</span>'
-				. '<span data-part="icon">' . oxilay_icon_html( 'fa:solid:moon' ) . '</span></span>'
-				. ( $p['showLabel'] ? '<span>' . esc_html( $caption ) . '</span>' : '' ) . '</button>';
+			$caption = '' !== trim( $p['label'] ) ? trim( $p['label'] ) : __( 'Dark mode', 'oxilay' );
+			$label   = $p['showLabel'] ? '<span data-part="label">' . esc_html( $caption ) . '</span>' : '';
+			$before  = 'Before' === $p['labelPosition'];
+			$single  = 'Single icon' === $p['appearance'];
+			$plain   = 'Plain switch' === $p['appearance'];
+			$icons   = '';
+			if ( ! $plain ) {
+				foreach ( array(
+					'light' => 'sun',
+					'dark'  => 'moon',
+				) as $mode => $symbol ) {
+					$icons .= '<span data-part="icon" data-mode="' . $mode . '">' . oxilay_icon_html( $p[ $mode . 'Icon' ] ? $p[ $mode . 'Icon' ] : 'fa:solid:' . $symbol ) . '</span>';
+				}
+			}
+			$control = $single ? $icons : '<span data-part="track" aria-hidden="true"><span data-part="thumb"></span>' . $icons . '</span>';
+			return '<button type="button" role="switch" aria-checked="false" aria-label="' . esc_attr( $caption ) . '" data-oxilay-toggle="' . ( $single ? 'single' : ( $plain ? 'plain' : 'icons' ) ) . '" data-part="button">'
+				. ( $before ? $label : '' ) . $control . ( $before ? '' : $label ) . '</button>';
 		case 'color-mode':
 			$options = '';
 			foreach ( array(
@@ -259,11 +271,18 @@ function oxilay_widget_html( $type, $p, $post_id, $panels = array() ) {
 				'dark'    => 'moon',
 				'default' => 'circle-half-stroke',
 			) as $choice => $symbol ) {
-				$caption  = trim( $p[ $choice ] ) ? trim( $p[ $choice ] ) : ( 'default' === $choice ? 'Site default' : ucfirst( $choice ) );
-				$options .= '<button type="button" data-part="option" data-oxilay-choice="' . $choice . '" aria-pressed="' . ( 'default' === $choice ? 'true' : 'false' ) . '">'
-					. '<span data-part="icon">' . oxilay_icon_html( 'fa:solid:' . $symbol ) . '</span>' . esc_html( $caption ) . '</button>';
+				if ( 'default' === $choice && ! $p['showDefault'] ) {
+					continue;
+				}
+				$caption  = '' !== trim( $p[ $choice ] ) ? trim( $p[ $choice ] ) : ( 'default' === $choice ? 'Site default' : ucfirst( $choice ) );
+				$selected = $p['showDefault'] ? 'default' === $choice : 'light' === $choice;
+				$icon     = $p[ $choice . 'Icon' ] ? $p[ $choice . 'Icon' ] : 'fa:solid:' . $symbol;
+				$options .= '<button type="button" data-part="option" data-oxilay-choice="' . $choice . '" aria-pressed="' . ( $selected ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $caption ) . '"'
+					. ( 'Icons only' === $p['appearance'] ? ' title="' . esc_attr( $caption ) . '"' : '' ) . '>'
+					. ( 'Text only' === $p['appearance'] ? '' : '<span aria-hidden="true" data-part="icon">' . oxilay_icon_html( $icon ) . '</span>' )
+					. ( 'Icons only' === $p['appearance'] ? '' : '<span data-part="label">' . esc_html( $caption ) . '</span>' ) . '</button>';
 			}
-			return '<div role="group" aria-label="Color mode">' . $options . '</div>';
+			return '<div data-part="group" role="group" aria-label="' . esc_attr__( 'Color mode', 'oxilay' ) . '">' . $options . '</div>';
 		case 'site-title':
 			if ( ! $p['link'] ) {
 				return '<span data-part="title">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
@@ -366,10 +385,12 @@ function oxilay_background_css( $value ) {
  *
  * @param array  $style Responsive declarations.
  * @param string $selector Scoped CSS selector.
+ * @param string $type Widget type for interactive child states.
  * @return string
  */
-function oxilay_block_css( $style, $selector ) {
-	$css = '';
+function oxilay_block_css( $style, $selector, $type = '' ) {
+	$switch = in_array( $type, array( 'mode-toggle', 'color-mode' ), true );
+	$css    = '';
 	foreach ( $style as $device => $parts ) {
 		$rules = '';
 		foreach ( $parts as $part => $states ) {
@@ -381,10 +402,10 @@ function oxilay_block_css( $style, $selector ) {
 					$target = $selector . ' > [data-part="body"]';
 				}
 				if ( 'hover' === $state ) {
-					$target .= ':is(:hover,[data-oxilay-preview="hover"])';
+					$target .= $switch ? ':is(:hover,:where([data-oxilay-toggle],[data-oxilay-choice]):hover *,[data-oxilay-preview="hover"])' : ':is(:hover,[data-oxilay-preview="hover"])';
 				}
 				if ( 'active' === $state ) {
-					$target .= ':is(:active,[aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],[aria-expanded="true"],[data-oxilay-preview="active"])';
+					$target .= ':is(:active,' . ( $switch ? '[data-oxilay-on],' : '' ) . '[aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],[aria-expanded="true"],[data-oxilay-preview="active"])';
 					if ( false === strpos( $selector, '[data-widget="tabs"]' ) ) {
 						$target .= ',' . $selector . ' > details[open] [data-part="' . $part . '"]';
 					}
@@ -413,7 +434,7 @@ function oxilay_block_css( $style, $selector ) {
 		}
 		$css .= 'desktop' === $device ? $rules : '@media(max-width:' . ( 'tablet' === $device ? 1024 : 767 ) . 'px){' . $rules . '}';
 	}
-	return $css;
+	return oxilay_webfont_css( $css );
 }
 
 /**
@@ -485,8 +506,8 @@ function oxilay_render_block( $b, $owner, $context, $design = null ) {
 	if ( 'container' === $type ) {
 		$style = oxilay_container_widths( $style );
 	}
-	$css  .= oxilay_block_css( $style, $selector . ( 'tabs' === $type ? '[data-widget="tabs"]' : '' ) );
-	$inner = '';
+	$user_css = oxilay_block_css( $style, $selector . ( 'tabs' === $type ? '[data-widget="tabs"]' : '' ), $type );
+	$inner    = '';
 	if ( 'container' === $type ) {
 		foreach ( $b['children'] as $child ) {
 			$inner .= oxilay_render_block( $child, $owner, $context, $design );
@@ -508,7 +529,7 @@ function oxilay_render_block( $b, $owner, $context, $design = null ) {
 	if ( 'tabs' === $type ) {
 		$motion .= ' data-initial="' . absint( $props['initial'] ) . '"';
 	}
-	return '<div' . $motion . ' data-oxilay-node="' . esc_attr( $b['id'] ) . '" data-oxilay-key="' . esc_attr( $key ) . '" data-widget="' . esc_attr( $type ) . '" class="oxilay-element ' . esc_attr( $b['className'] ) . '"' . ( $b['cssId'] ? ' id="' . esc_attr( $b['cssId'] ) . '"' : '' ) . '>' . ( $css ? '<style>' . $css . '</style>' : '' ) . $inner . '</div>';
+	return '<div' . $motion . ' data-oxilay-node="' . esc_attr( $b['id'] ) . '" data-oxilay-key="' . esc_attr( $key ) . '" data-widget="' . esc_attr( $type ) . '" class="oxilay-element ' . esc_attr( $b['className'] ) . '"' . ( $b['cssId'] ? ' id="' . esc_attr( $b['cssId'] ) . '"' : '' ) . '>' . ( $css ? '<style>' . $css . '</style>' : '' ) . ( $user_css ? '<style data-oxilay-style>' . $user_css . '</style>' : '' ) . $inner . '</div>';
 }
 
 /**

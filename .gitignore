@@ -10,3 +10,5 @@
 *.log
 __pycache__/
 .DS_Store
+/assets/css/*.min.css
+/assets/js/*.min.js

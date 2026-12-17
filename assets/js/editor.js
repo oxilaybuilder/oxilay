@@ -129,10 +129,7 @@
 			status.classList.toggle( 'error', error );
 		};
 		store.onFallback = () => {
-			const badge = side.querySelector( '.oxilay-panel-footer span' );
-			if ( badge ) {
-				badge.textContent = 'JS fallback';
-			}
+			app.dataset.engine = 'js';
 			message(
 				'Switched to JavaScript',
 				'Your edits and undo history are still available. Save a draft before leaving.'
@@ -222,6 +219,12 @@
 			} );
 			stage.style.setProperty( '--frame-width', width * scale + 'px' );
 			if ( target === frame ) {
+				if ( root && target.dataset.device !== device ) {
+					target.dataset.device = device;
+					root.querySelectorAll(
+						'[data-widget="container"]'
+					).forEach( syncContainer );
+				}
 				drawGuides();
 			}
 		}
@@ -605,6 +608,11 @@
 			} else {
 				delete doc.documentElement.dataset.oxilayMode;
 			}
+			if ( doc.defaultView ) {
+				doc.dispatchEvent(
+					new doc.defaultView.Event( 'oxilay-palette-preview' )
+				);
+			}
 		}
 		function previewPalette( value ) {
 			cfg.palettePreview = value === 'default' ? '' : value;
@@ -665,6 +673,20 @@
 				sidebar();
 			}
 		} );
+		function openLivePreview() {
+			live.open( ( doc ) => submitPreview( '_self', doc ) );
+			syncEye();
+		}
+		function syncEye() {
+			const eye = toolbar.querySelector( '[data-preview-tab]' );
+			if ( eye ) {
+				eye.dataset.previewTab = live.active ? 'open' : 'closed';
+				eye.title = live.active
+					? 'Switch to Live Preview'
+					: 'Open Live Preview';
+			}
+		}
+		window.addEventListener( 'focus', syncEye );
 		function updateToolbar() {
 			const devices = el( 'div', {
 				class: 'oxilay-segment',
@@ -748,9 +770,12 @@
 						fit();
 					}
 				),
-				tool( 'Live Preview', 'preview', () =>
-					live.open( ( doc ) => submitPreview( '_self', doc ) )
-				),
+				tool( 'Live Preview', 'preview', openLivePreview, {
+					'data-preview-tab': live.active ? 'open' : 'closed',
+					title: live.active
+						? 'Switch to Live Preview'
+						: 'Open Live Preview',
+				} ),
 				button(
 					primary,
 					() => save( cfg.canPublish ? 'publish' : 'draft' ),
@@ -760,6 +785,7 @@
 					}
 				)
 			);
+			window.OxilayAssistant?.mount( right );
 			toolbar.replaceChildren(
 				left,
 				el(
@@ -997,6 +1023,7 @@
 				checkpoint();
 			}
 			try {
+				previousGesture = null;
 				const data = snapshot();
 				const result = await api( cfg.endpoint, {
 					...data,
@@ -1345,6 +1372,24 @@
 							'[data-part="' + CSS.escape( part ) + '"]'
 					  );
 			for ( const target of targets ) {
+				if ( target.closest( '[data-oxilay-node]' ) !== node ) {
+					continue;
+				}
+				if (
+					node.dataset.widget === 'color-mode' &&
+					state === 'active' &&
+					target.closest( '[aria-pressed=false]' )
+				) {
+					continue;
+				}
+				if (
+					node.dataset.widget === 'mode-toggle' &&
+					part === 'icon' &&
+					state === 'active' &&
+					! target.hasAttribute( 'data-oxilay-on' )
+				) {
+					continue;
+				}
 				target.dataset.oxilayPreview = state;
 			}
 		}
@@ -1386,24 +1431,107 @@
 				foldedBranches.delete( id );
 			}
 		}
+		// Use the rendered part names from the widget catalog. Addons keep their own default wrapper.
+		const widgetParts = {
+			container: { root: 'Container' },
+			heading: { title: 'Heading' },
+			text: { body: 'Paragraphs' },
+			image: { image: 'Image', caption: 'Caption' },
+			button: { button: 'Button', icon: 'Button icon' },
+			icon: { icon: 'Icon' },
+			'icon-list': { title: 'List text', icon: 'List icons' },
+			'icon-box': { icon: 'Icon', title: 'Title', body: 'Description' },
+			'image-box': {
+				image: 'Image',
+				title: 'Title',
+				body: 'Description',
+			},
+			divider: { line: 'Divider line', label: 'Label' },
+			spacer: { root: 'Spacer' },
+			video: { video: 'Video player' },
+			gallery: { image: 'Gallery images', caption: 'Captions' },
+			carousel: {
+				image: 'Slides',
+				caption: 'Captions',
+				arrow: 'Arrows',
+				dot: 'Pagination dots',
+			},
+			tabs: { title: 'Tab labels', body: 'Tab panels' },
+			accordion: { title: 'Item titles', body: 'Item content' },
+			testimonial: {
+				body: 'Quote',
+				name: 'Author',
+				role: 'Job title',
+				image: 'Portrait',
+				icon: 'Quote icon',
+				rating: 'Rating stars',
+			},
+			social: { icon: 'Social icons' },
+			'site-logo': { image: 'Site logo' },
+			'mode-toggle': {
+				button: 'Switch button',
+				track: 'Switch track',
+				thumb: 'Sliding indicator',
+				label: 'Label',
+				icon: 'Sun and moon',
+			},
+			'color-mode': {
+				option: 'Mode buttons',
+				group: 'Switch layout',
+				icon: 'Mode icons',
+				label: 'Labels',
+			},
+			'site-title': { title: 'Site title' },
+			navigation: {
+				menu: 'Main menu',
+				toggle: 'Mobile button',
+				submenu: 'Submenus',
+				indicator: 'Submenu arrow',
+			},
+			search: { input: 'Search field', button: 'Submit button' },
+			'post-title': { title: 'Post title' },
+			'featured-image': { image: 'Featured image' },
+			'post-content': { body: 'Article text' },
+			'post-meta': { meta: 'Post details' },
+		};
+		const itemNames = {
+			gallery: 'Image',
+			carousel: 'Slide',
+			tabs: 'Tab',
+			accordion: 'Section',
+			social: 'Profile',
+			'icon-list': 'List item',
+		};
+		const contentHints = {
+			'mode-toggle':
+				'Switches between light and dark. The label also names the switch for screen readers.',
+			'color-mode':
+				'Site default clears the visitor’s choice and follows Site Settings. Labels also name icon-only buttons.',
+
+			'site-logo':
+				'Set the logo in WordPress Site Identity. Use Style to change its display size.',
+			'site-title':
+				'WordPress supplies the site title from Settings → General.',
+			'post-title': 'The title follows the current post.',
+			'post-meta': 'The date and author follow the current post.',
+			'featured-image':
+				'Choose a featured image in the WordPress post editor.',
+			'post-content':
+				'Edit the article in WordPress. This widget displays its content.',
+			tabs: 'Select a tab in the canvas, then drop widgets into its panel.',
+			spacer: 'Use a spacer for a fixed gap. For spacing between all items, use the container gap.',
+			video: 'Paste a YouTube, Vimeo or direct video file URL.',
+			navigation:
+				'Choose a WordPress menu. Use the device preview to check the mobile button.',
+		};
 		function inspect( id ) {
 			selectNode( id );
 			revealParents( store.index.get( id )?.parent );
 			const type = store.index.get( id )?.node.type;
 			part =
-				{
-					button: 'button',
-					'mode-toggle': 'button',
-					heading: 'title',
-					text: 'body',
-					image: 'image',
-					icon: 'icon',
-					gallery: 'image',
-					carousel: 'image',
-					'featured-image': 'image',
-					'site-logo': 'image',
-					video: 'video',
-				}[ type ] || 'root';
+				cfg.widgets[ type ]?.parts.find(
+					( key ) => widgetParts[ type ]?.[ key ]
+				) || 'root';
 			state = 'normal';
 			tab =
 				store.index.get( id )?.node.type === 'container'
@@ -1501,6 +1629,21 @@
 				before: before || null,
 			};
 		}
+		// Leave small decorative boxes at their authored size. They remain targets for drops and Structure.
+		function isCompactContainer( node ) {
+			const size = {};
+			for ( const viewport of [ 'desktop', 'tablet', 'mobile' ] ) {
+				Object.assign( size, node?.style?.[ viewport ]?.root?.normal );
+				if ( viewport === device ) {
+					break;
+				}
+			}
+			return [ 'width', 'height', 'max-width', 'max-height' ].some(
+				( key ) =>
+					/^\d+(?:\.\d+)?px$/.test( size[ key ] ) &&
+					parseFloat( size[ key ] ) < 120
+			);
+		}
 		// Keep the insertion control out of the document and out of populated flex layouts.
 		function syncContainer( container ) {
 			if ( container?.dataset.widget !== 'container' ) {
@@ -1509,7 +1652,10 @@
 			const hint = container.querySelector( ':scope > .oxilay-insert' );
 			if (
 				preview ||
-				container.querySelector( ':scope > [data-oxilay-node]' )
+				container.querySelector( ':scope > [data-oxilay-node]' ) ||
+				isCompactContainer(
+					store.index.get( container.dataset.oxilayNode )?.node
+				)
 			) {
 				hint?.remove();
 				return;
@@ -1602,7 +1748,42 @@
 			element.replaceWith( next );
 			return next;
 		}
-		async function refresh( id ) {
+		const queued = new Map(),
+			fullRefresh = new Set();
+		function reconcile( id, key ) {
+			const node = store.index.get( id )?.node;
+			if ( ! node ) {
+				return;
+			}
+			if ( key !== 'style' ) {
+				fullRefresh.add( id );
+			}
+			const draw = ( tree ) =>
+				window.OxilayInstant.widget( viewNode( id, tree ), node, key );
+			draw( root );
+			if ( node.type === 'container' && key === 'style' ) {
+				syncContainer( viewNode( id ) );
+			}
+			live.apply( draw );
+			// Invalidate an older response immediately, even while the next request is debounced.
+			const token = Symbol();
+			frames.set( id, token );
+			clearTimeout( queued.get( id ) );
+			queued.set(
+				id,
+				setTimeout( () => {
+					queued.delete( id );
+					if ( frames.get( id ) === token ) {
+						refresh( id, ! fullRefresh.has( id ) );
+					}
+				}, 140 )
+			);
+			previewState();
+		}
+		async function refresh( id, stylesOnly = false ) {
+			if ( ! stylesOnly ) {
+				fullRefresh.add( id );
+			}
 			const current = store.index.get( id )?.node;
 			const element = viewNode( id );
 			if ( ! current || ! element ) {
@@ -1632,6 +1813,37 @@
 				if ( frames.get( id ) !== token || ! element.isConnected ) {
 					return;
 				}
+				fullRefresh.delete( id );
+				if ( stylesOnly && element.dataset.oxilayKey ) {
+					const replaceStyle = ( target ) => {
+						if ( ! target ) {
+							return;
+						}
+						const template =
+							target.ownerDocument.createElement( 'template' );
+						template.innerHTML = result.html;
+						const query = ':scope > style[data-oxilay-style]';
+						const original = target.querySelector( query ),
+							next =
+								template.content.firstElementChild?.querySelector(
+									query
+								);
+						if ( next ) {
+							if ( original ) {
+								original.replaceWith( next );
+							} else {
+								target.prepend( next );
+							}
+						} else {
+							original?.remove();
+						}
+					};
+					replaceStyle( element );
+					live.apply( ( tree ) =>
+						replaceStyle( viewNode( id, tree ) )
+					);
+					return;
+				}
 				const next = renderShell( element, result.html );
 				decorate( next );
 				live.apply( ( tree ) => {
@@ -1645,7 +1857,9 @@
 					previewState();
 				}
 			} catch ( e ) {
-				notify( 'Preview: ' + e.message, true );
+				if ( frames.get( id ) === token ) {
+					notify( 'Preview: ' + e.message, true );
+				}
 			}
 		}
 		function placeholder( node ) {
@@ -1660,7 +1874,12 @@
 		}
 		function patch( cmd ) {
 			if ( cmd.op === 'set' || cmd.op === 'panels' ) {
-				if ( cmd.key !== 'name' ) {
+				if (
+					cmd.op === 'set' &&
+					[ 'style', 'props' ].includes( cmd.key )
+				) {
+					reconcile( cmd.id, cmd.key );
+				} else if ( cmd.key !== 'name' ) {
 					refresh( cmd.id );
 				}
 				return;
@@ -1671,6 +1890,9 @@
 				current?.remove();
 				live.apply( ( tree ) => viewNode( cmd.id, tree )?.remove() );
 				frames.delete( cmd.id );
+				fullRefresh.delete( cmd.id );
+				clearTimeout( queued.get( cmd.id ) );
+				queued.delete( cmd.id );
 				syncContainer( previousParent );
 				return;
 			}
@@ -1714,6 +1936,11 @@
 			}
 			syncContainer( parent );
 		}
+		let pageTimer;
+		function deferCanvas() {
+			clearTimeout( pageTimer );
+			pageTimer = setTimeout( reloadCanvas, 220 );
+		}
 		function after( cmd, rebuildInspector = false ) {
 			try {
 				Oxilay.hooks.doAction(
@@ -1752,7 +1979,32 @@
 					! store.undoStack.length;
 				toolbar.querySelector( '[data-history=redo]' ).disabled =
 					! store.redoStack.length;
-				reloadCanvas();
+				if (
+					canvas &&
+					[
+						'title',
+						'appearance',
+						'background',
+						'spacing',
+						'excerpt',
+					].includes( cmd.key )
+				) {
+					window.OxilayInstant.page(
+						canvas,
+						settings,
+						model.location
+					);
+					live.apply( ( tree ) =>
+						window.OxilayInstant.page(
+							tree.ownerDocument,
+							settings,
+							model.location
+						)
+					);
+					deferCanvas();
+				} else {
+					reloadCanvas();
+				}
 				if ( rebuildInspector ) {
 					sidebar();
 				}
@@ -1839,6 +2091,38 @@
 				sidebar();
 			}
 		}
+		// Coalesce a typing or drag gesture into one undo step, including its final change event.
+		let gesture, previousGesture;
+		const trackInput = ( e ) => {
+			if (
+				e.type.startsWith( 'pointer' ) &&
+				! e.target.closest?.( '.oxilay-popover' )
+			) {
+				return;
+			}
+			gesture = e.target;
+			setTimeout( () => {
+				if ( gesture === e.target ) {
+					gesture = null;
+				}
+			}, 0 );
+		};
+		for ( const event of [
+			'input',
+			'change',
+			'pointermove',
+			'pointerdown',
+			'pointerup',
+		] ) {
+			document.addEventListener( event, trackInput, true );
+		}
+		document.addEventListener(
+			'focusout',
+			() => {
+				previousGesture = null;
+			},
+			true
+		);
 		function edit( cmd, rebuildInspector = false ) {
 			if ( ! root && cmd.op !== 'page' ) {
 				notify(
@@ -1848,7 +2132,28 @@
 				return false;
 			}
 			try {
-				after( store.edit( cmd ), rebuildInspector );
+				const field =
+					gesture instanceof Element &&
+					( cmd.op === 'page' || cmd.op === 'set' ) &&
+					! gesture.matches( 'select,input[type=checkbox]' )
+						? gesture
+						: null;
+				const value =
+					cmd.op === 'page'
+						? settings[ cmd.key ]
+						: store.index.get( cmd.id )?.node[ cmd.key ];
+				if (
+					( cmd.op === 'page' || cmd.op === 'set' ) &&
+					JSON.stringify( value ) === JSON.stringify( cmd.value )
+				) {
+					return true;
+				}
+				const merge =
+					field &&
+					field === previousGesture &&
+					! store.redoStack.length;
+				previousGesture = field;
+				after( store.edit( cmd, merge ), rebuildInspector );
 				return true;
 			} catch ( e ) {
 				notify( e.message, true );
@@ -1856,6 +2161,7 @@
 			}
 		}
 		function history( redo ) {
+			previousGesture = null;
 			try {
 				const cmd = store.history( redo );
 				if ( cmd ) {
@@ -2318,13 +2624,26 @@
 			return list;
 		}
 		function setProp( node, key, val, rebuild = false ) {
-			if ( node.type === 'tabs' && key === 'items' ) {
+			const propChanges = { [ key ]: val };
+			if (
+				key === 'items' &&
+				[ 'tabs', 'accordion' ].includes( node.type )
+			) {
 				const previous = node.props.items;
 				const indexes = val.map( ( item ) => previous.indexOf( item ) );
 				const reordered =
 					val.length !== previous.length ||
 					indexes.some( ( old, i ) => old !== -1 && old !== i );
-				if ( reordered ) {
+				if (
+					reordered &&
+					node.type === 'accordion' &&
+					Number( node.props.initial ) > 0
+				) {
+					// Keep the selected section on sort. Removing it closes the accordion.
+					propChanges.initial =
+						indexes.indexOf( Number( node.props.initial ) - 1 ) + 1;
+				}
+				if ( reordered && node.type === 'tabs' ) {
 					if ( ! val.length ) {
 						notify( 'Keep at least one tab.', true );
 						return;
@@ -2385,7 +2704,11 @@
 			const redraw =
 				rebuild ||
 				controlsVisibility ||
-				[ 'image', 'gallery', 'items' ].includes( fields[ key ].kind );
+				[ 'image', 'gallery' ].includes( fields[ key ].kind ) ||
+				( fields[ key ].kind === 'items' &&
+					! gesture?.closest?.(
+						'.oxilay-item input[type=text],.oxilay-item textarea'
+					) );
 			const open =
 				redraw &&
 				side
@@ -2398,7 +2721,7 @@
 					key: 'props',
 					value: {
 						...node.props,
-						[ key ]: val,
+						...propChanges,
 					},
 				},
 				redraw
@@ -2444,6 +2767,41 @@
 								? tablet
 								: node.props[ key ];
 					}
+					if (
+						key === 'initial' &&
+						[ 'tabs', 'accordion' ].includes( node.type )
+					) {
+						const accordion = node.type === 'accordion';
+						const items = node.props.items;
+						const choicesByIndex = accordion
+							? { 0: 'All closed' }
+							: {};
+						items.forEach( ( item, i ) => {
+							choicesByIndex[ i + 1 ] =
+								i +
+								1 +
+								' · ' +
+								( item.title || itemNames[ node.type ] );
+						} );
+						const selectedIndex = choicesByIndex[ value ]
+							? value
+							: Number( ! accordion );
+						const promptLabel = accordion
+							? 'Initially open'
+							: 'Default active tab';
+						options.push(
+							fieldRow(
+								promptLabel,
+								select(
+									choicesByIndex,
+									selectedIndex,
+									( v ) => setProp( node, key, Number( v ) ),
+									{ 'aria-label': promptLabel }
+								)
+							)
+						);
+						continue;
+					}
 					if ( node.type === 'accordion' && key === 'exclusive' ) {
 						options.push(
 							fieldRow(
@@ -2466,8 +2824,52 @@
 						);
 						continue;
 					}
-					const name = field.label || label( key );
-					const apply = ( v ) => setProp( node, actual, v );
+					const name =
+						field.label ||
+						( widgetParts[ node.type ] &&
+							{
+								url:
+									node.type === 'video'
+										? 'Video URL'
+										: 'Link URL',
+								level: 'Heading level',
+								height:
+									node.type === 'spacer'
+										? 'Gap height (px)'
+										: '',
+								items: itemNames[ node.type ]
+									? itemNames[ node.type ] + 's'
+									: '',
+								body:
+									node.type === 'testimonial'
+										? 'Quote'
+										: 'Description',
+							}[ key ] ) ||
+						label( key );
+					const apply = ( v ) => {
+						setProp( node, actual, v );
+						if (
+							field.kind === 'items' &&
+							[ 'tabs', 'accordion' ].includes( node.type )
+						) {
+							const control = box.querySelector(
+								'[aria-label="Initially open"],[aria-label="Default active tab"]'
+							);
+							for ( const [ i, item ] of v.entries() ) {
+								const option = control?.querySelector(
+									'[value="' + ( i + 1 ) + '"]'
+								);
+								if ( option ) {
+									option.textContent =
+										i +
+										1 +
+										' · ' +
+										( item.title ||
+											itemNames[ node.type ] );
+								}
+							}
+						}
+					};
 					const row =
 						field.group &&
 						field.property &&
@@ -2487,12 +2889,30 @@
 										field.kind === 'items'
 											? {
 													...field,
+													itemName:
+														itemNames[ node.type ],
 													isTabs:
 														node.type === 'tabs',
 													repeaterKey:
 														node.id + '/' + actual,
 											  }
-											: field,
+											: {
+													...field,
+													label: name,
+													live: ! Object.values(
+														def.fields
+													).some( ( f ) =>
+														Object.keys(
+															f.condition || {}
+														).some(
+															( k ) =>
+																k.replace(
+																	/!$/,
+																	''
+																) === key
+														)
+													),
+											  },
 										value,
 										apply,
 										cfg
@@ -2516,6 +2936,18 @@
 								field.groupType || field.group
 							);
 							group.row.dataset.fieldGroup = field.group;
+							if (
+								field.groupType === 'image-size' ||
+								field.group === 'image-size'
+							) {
+								group.body.append(
+									el(
+										'p',
+										{},
+										'Select a WordPress image source. Custom dimensions limit the source size and preserve its proportions. Set the display size in Style.'
+									)
+								);
+							}
 							grouped.set( field.group, group.body );
 							rows.push( group.row );
 						}
@@ -2562,7 +2994,19 @@
 				if ( options.length ) {
 					box.append(
 						OxilayDesign.section(
-							'Behavior & layout',
+							{
+								accordion: 'Opening behavior',
+								tabs: 'Tab layout & selection',
+								navigation: 'Mobile & submenu behavior',
+								gallery: 'Image layout & lightbox',
+								carousel: 'Slide proportions',
+								'icon-list': 'List direction',
+								'icon-box': 'Icon placement & hover',
+								'image-box': 'Image placement & hover',
+							}[ node.type ] ||
+								( options.length === 1 && def.fields.hoverEffect
+									? 'Hover animation'
+									: 'Behavior & layout' ),
 							options,
 							true,
 							node.type + '-' + tab
@@ -2598,28 +3042,55 @@
 			return bar;
 		}
 		function styleGroups( box, node, def ) {
+			if (
+				tab === 'Style' &&
+				[ 'mode-toggle', 'color-mode' ].includes( node.type )
+			) {
+				const hiddenParts =
+					node.type === 'mode-toggle'
+						? {
+								track: node.props.appearance === 'Single icon',
+								thumb: node.props.appearance === 'Single icon',
+								icon: node.props.appearance === 'Plain switch',
+								label: ! node.props.showLabel,
+						  }
+						: {
+								icon: node.props.appearance === 'Text only',
+								label: node.props.appearance === 'Icons only',
+						  };
+
+				def = {
+					...def,
+					parts: def.parts.filter( ( key ) => ! hiddenParts[ key ] ),
+				};
+				if ( hiddenParts[ part ] ) {
+					part = def.parts[ 0 ];
+					state = 'normal';
+				}
+			}
 			const target = tab === 'Style' ? part : 'root';
 			const mode = tab === 'Style' ? state : 'normal';
 			const syncLinks = [];
+			const commit = ( style, redraw ) => {
+				edit(
+					{
+						op: 'set',
+						id: node.id,
+						key: 'style',
+						value: style,
+					},
+					redraw
+				);
+				if ( ! redraw ) {
+					syncLinks.forEach( ( sync ) => sync() );
+				}
+			};
 			const presets = OxilayPresets.binding(
 				node,
 				target,
 				mode,
 				device,
-				( style, redraw ) => {
-					edit(
-						{
-							op: 'set',
-							id: node.id,
-							key: 'style',
-							value: style,
-						},
-						redraw
-					);
-					if ( ! redraw ) {
-						syncLinks.forEach( ( sync ) => sync() );
-					}
-				},
+				commit,
 				( group ) => {
 					openPanel( 'Site Settings' );
 					const type =
@@ -2664,6 +3135,31 @@
 					true,
 					fallback
 				);
+				const updateMarker = () => {
+					const source = [ 'desktop', 'tablet', 'mobile' ];
+					const active = source
+						.slice( 0, source.indexOf( device ) + 1 )
+						.reverse()
+						.find( ( size ) =>
+							Object.hasOwn(
+								node.style?.[ size ]?.[ target ]?.[ mode ] ||
+									{},
+								key
+							)
+						);
+					const captionNode = ui.querySelector( '.oxilay-caption' );
+					if ( captionNode ) {
+						captionNode.dataset.override =
+							active === device ? 'set' : active || '';
+						captionNode.title = active
+							? ( active === device
+									? 'Set on '
+									: 'Inherited from ' ) + active
+							: '';
+					}
+				};
+				updateMarker();
+				syncLinks.push( updateMarker );
 				const single = {
 					'text-shadow': 'text-shadow',
 					'box-shadow': 'box-shadow',
@@ -2729,7 +3225,7 @@
 						)
 						.map( control ),
 					open,
-					tab
+					node.type + '-' + tab + '-' + target
 				);
 				groupName.dataset.controlGroup = id;
 				const reset = tool(
@@ -2791,72 +3287,277 @@
 			const parentDisplay = inherited.display || 'flex';
 			const display = current.display || parentDisplay;
 			if ( tab === 'Style' ) {
-				const parts = Object.fromEntries(
-					[ 'root', ...def.parts ].map( ( k ) => [
-						k,
-						k === 'root' ? 'Wrapper' : label( k ),
+				const type = node.type;
+				const profile = widgetParts[ type ];
+				const toggle = type === 'mode-toggle';
+				const segmented = type === 'color-mode';
+				const palette = toggle || segmented;
+				const names = Object.fromEntries(
+					def.parts.map( ( key ) => [
+						key,
+						profile?.[ key ] || label( key ),
 					] )
 				);
+				names.root = profile?.root || 'Whole widget';
+				const scope = type + '-Style-' + part;
+				const partSection = ( title, rows, open = true ) =>
+					section( title, rows, open, scope );
+				const saved = ( key ) =>
+					Object.values( node.style || {} ).some(
+						( styles ) =>
+							Object.keys( styles[ part ]?.[ key ] || {} ).length
+					);
+				const options = el( 'div', { class: 'oxilay-style-target' } );
 				if ( def.parts.length ) {
-					box.append(
+					options.append(
 						fieldRow(
-							'Element part',
-							select( parts, part, ( v ) => {
-								part = v;
-								sidebar();
-							} )
+							'Style part',
+							select(
+								names,
+								part,
+								( next ) => {
+									part = next;
+									state = 'normal';
+									sidebar();
+									side.querySelector(
+										'.oxilay-style-target select'
+									)?.focus( { preventScroll: true } );
+								},
+								{ 'aria-label': 'Style part' }
+							)
 						)
 					);
 				}
-				box.append(
-					choices(
-						{
-							normal: 'Normal',
-							hover: 'Hover',
-							active: 'Active',
-						},
-						state,
-						( v ) => {
-							state = v;
-							sidebar();
-						},
-						'State'
-					)
-				);
-				const media = part === 'image' || part === 'video';
-				if ( media ) {
-					box.append(
-						group( 'Media', [ 'width', 'height', 'object-fit' ] )
-					);
-				} else if (
-					part === 'icon' ||
-					node.type === 'icon' ||
-					part === 'indicator'
+				const modes = { normal: 'Normal' };
+				if ( type !== 'spacer' || saved( 'hover' ) ) {
+					modes.hover = 'Hover';
+				}
+				if (
+					! profile ||
+					( palette &&
+						[ 'icon', 'label', 'track', 'thumb' ].includes(
+							part
+						) ) ||
+					saved( 'active' ) ||
+					[
+						'button',
+						'toggle',
+						'indicator',
+						'option',
+						'dot',
+						'arrow',
+					].includes( part ) ||
+					( type === 'tabs' && part === 'title' ) ||
+					( type === 'accordion' && part !== 'root' ) ||
+					( part === 'icon' &&
+						( type === 'social' || node.props.url ) )
 				) {
-					box.append(
-						section(
-							'Icon appearance',
-							[
-								control( 'font-size', 'Icon size' ),
-								control( 'color' ),
-								control( 'text-align' ),
-							],
-							true,
-							node.type
+					modes.active = 'Active';
+				}
+				if ( Object.keys( modes ).length > 1 ) {
+					options.append(
+						choices(
+							modes,
+							state,
+							( next ) => {
+								state = next;
+								sidebar();
+								side.querySelector(
+									'.oxilay-style-target [aria-pressed=true]'
+								)?.focus( { preventScroll: true } );
+							},
+							'State'
 						)
 					);
-				} else if ( part !== 'line' && node.type !== 'spacer' ) {
-					box.append(
-						group( 'Text & alignment', [ 'text-align', 'color' ] ),
-						popupGroup( 'Typography', shared.typography ).row
+				}
+				if ( options.childElementCount ) {
+					box.append( options );
+				}
+				const media = [ 'image', 'video' ].includes( part );
+				const graphic = [
+					'icon',
+					'indicator',
+					'rating',
+					'arrow',
+				].includes( part );
+				const wrapper = part === 'root' && !! profile;
+				const text =
+					! wrapper &&
+					! media &&
+					! graphic &&
+					! [ 'line', 'track', 'thumb', 'group', 'dot' ].includes(
+						part
 					);
-					if ( part !== 'icon' ) {
-						box.append(
-							popupGroup( 'Text Stroke', shared[ 'text-stroke' ] )
-								.row,
-							control( 'text-shadow' )
+				const primary = [];
+				const extra = [];
+				const props = node.props;
+				const missing = {
+					icon:
+						[
+							'button',
+							'testimonial',
+							'icon-box',
+							'icon',
+						].includes( type ) &&
+						! props.icon &&
+						'Choose an icon in Content to preview these styles.',
+					rating:
+						props.rating === 'Off' &&
+						'Choose a rating in Content to display the stars.',
+					caption:
+						! (
+							props.caption ||
+							props.items?.some?.( ( item ) => item.caption )
+						) &&
+						'Add a caption in Content to preview these styles.',
+					label:
+						type === 'divider' &&
+						! props.label &&
+						'Add a label in Content to display it between the lines.',
+					toggle:
+						type === 'navigation' &&
+						( ! props.collapse
+							? 'Enable the mobile menu button in Content.'
+							: device === 'desktop' &&
+							  'Switch to Mobile to preview this button.' ),
+					image:
+						[ 'image', 'testimonial', 'image-box' ].includes(
+							type
+						) &&
+						! props.image &&
+						'Choose an image in Content to preview its size.',
+					video:
+						! props.url &&
+						'Add a video URL in Content to preview its size.',
+				}[ part ];
+				if ( profile && missing ) {
+					primary.push(
+						el( 'p', { class: 'oxilay-inspector-hint' }, missing )
+					);
+				}
+				const surface = [
+					popupGroup( 'Background', shared.background ).row,
+					popupGroup( 'Border', shared.border ).row,
+					control( 'box-shadow' ),
+				];
+				// Align the inline element in its parent independently of its text.
+				if (
+					mode === 'normal' &&
+					( ( [ 'button', 'mode-toggle' ].includes( type ) &&
+						part === 'button' ) ||
+						( segmented &&
+							[ 'group', 'option' ].includes( part ) ) ||
+						( type === 'icon' && part === 'icon' ) ||
+						( [ 'image', 'site-logo', 'featured-image' ].includes(
+							type
+						) &&
+							part === 'image' ) )
+				) {
+					const outer = OxilayPresets.binding(
+						node,
+						'root',
+						mode,
+						device,
+						commit
+					);
+					const alignment = field(
+						'text-align',
+						outer.effective( device )[ 'text-align' ],
+						( v ) =>
+							outer.write( { updates: { 'text-align': v } } ),
+						'Alignment'
+					);
+					alignment
+						.querySelector( 'button[value=justify]' )
+						?.remove();
+					primary.push( alignment );
+				}
+				if ( palette && mode === 'normal' ) {
+					if ( part === 'group' ) {
+						primary.push(
+							control( 'flex-direction', 'Direction' ),
+							control( 'column-gap', 'Horizontal gap' ),
+							control( 'row-gap', 'Vertical gap' )
 						);
 					}
+					if (
+						( part === 'button' && props.showLabel ) ||
+						( part === 'option' &&
+							props.appearance === 'Icons and text' )
+					) {
+						primary.push(
+							control(
+								'column-gap',
+								part === 'button' ? 'Label gap' : 'Icon gap'
+							)
+						);
+					}
+					if ( part === 'track' ) {
+						primary.push(
+							control( 'width', 'Track width' ),
+							control( 'min-height', 'Track height' )
+						);
+					}
+				}
+				if ( media ) {
+					primary.push( control( 'width' ), control( 'height' ) );
+					if (
+						part === 'image' ||
+						! /youtu(?:be|\.be)|vimeo/i.test( node.props.url )
+					) {
+						primary.push(
+							control(
+								'object-fit',
+								part === 'video' ? 'Video fit' : 'Image fit'
+							)
+						);
+					}
+					primary.push( control( 'filter' ) );
+				} else if ( part === 'line' ) {
+					primary.push(
+						control( 'color', 'Line color' ),
+						control( 'border-top-style', 'Line style' ),
+						control( 'border-top-width', 'Thickness' )
+					);
+				} else if ( graphic ) {
+					const size =
+						{
+							rating: 'Star size',
+							arrow: 'Arrow size',
+							indicator: 'Arrow size',
+						}[ part ] || 'Icon size';
+					primary.push(
+						control( 'font-size', size ),
+						control( 'color' )
+					);
+					if ( part === 'rating' ) {
+						primary.push(
+							control( 'letter-spacing', 'Star spacing' )
+						);
+					}
+				} else if ( text ) {
+					primary.push(
+						control( 'color' ),
+						popupGroup( 'Typography', shared.typography ).row
+					);
+					if (
+						! [ 'button', 'toggle', 'option' ].includes( part ) ||
+						current[ 'text-align' ]
+					) {
+						primary.push( control( 'text-align' ) );
+					}
+					const effects = [
+						popupGroup( 'Text Stroke', shared[ 'text-stroke' ] )
+							.row,
+						control( 'text-shadow' ),
+					];
+					if ( type === 'heading' ) {
+						primary.push( ...effects );
+					} else {
+						extra.push( ...effects );
+					}
+				} else if ( part === 'dot' || part === 'track' ) {
+					primary.push( control( 'color' ) );
 				}
 				if ( part !== 'root' ) {
 					const insets = shared.spacing.flatMap( ( key ) =>
@@ -2864,35 +3565,91 @@
 							( edge ) => key + '-' + edge
 						)
 					);
-					box.append(
-						popupGroup(
-							'Spacing',
-							insets,
-							shared.spacing.map( ( key ) =>
-								spacing( key, current, change )
-							)
-						).row
-					);
-					if ( ! media ) {
-						box.append(
-							group( 'Dimensions', [ 'width', 'height' ], false )
-						);
+					const space = popupGroup(
+						'Spacing',
+						insets,
+						shared.spacing.map( ( key ) =>
+							spacing( key, current, change )
+						)
+					).row;
+					if (
+						[ 'button', 'title', 'input', 'option' ].includes(
+							part
+						) &&
+						type !== 'heading'
+					) {
+						primary.push( space );
+					} else {
+						extra.push( space );
 					}
+					if (
+						! media &&
+						! ( part === 'track' && mode === 'normal' ) &&
+						( part !== 'line' || current.width || current.height )
+					) {
+						extra.push( control( 'width' ), control( 'height' ) );
+					}
+					extra.push( control( 'transition-duration' ) );
+				}
+				if ( graphic && current[ 'text-align' ] ) {
+					extra.push( control( 'text-align' ) );
+				}
+				if ( ! media ) {
+					extra.push( control( 'filter' ) );
+				}
+				extra.push( control( 'opacity' ) );
+				if ( primary.length ) {
+					box.append( partSection( names[ part ], primary ) );
+				}
+				box.append(
+					partSection(
+						wrapper
+							? names[ part ] + ' background & border'
+							: 'Background & border',
+						surface,
+						part !== 'line'
+					)
+				);
+				// Retain editable inherited text styles and existing settings without putting them ahead of the widget itself.
+				if (
+					wrapper &&
+					type !== 'spacer' &&
+					( type !== 'icon' ||
+						Object.keys( current ).some(
+							( key ) =>
+								shared.typography.includes( key ) ||
+								[
+									'@typography',
+									'color',
+									'text-align',
+									'text-shadow',
+								].includes( key )
+						) )
+				) {
 					box.append(
-						group(
-							'Effects',
-							[ 'opacity', 'transition-duration' ],
+						partSection(
+							'Inherited text',
+							[
+								control( 'text-align' ),
+								control( 'color' ),
+								popupGroup( 'Typography', shared.typography )
+									.row,
+								popupGroup(
+									'Text Stroke',
+									shared[ 'text-stroke' ]
+								).row,
+								control( 'text-shadow' ),
+							],
 							false
 						)
 					);
-				} else {
-					box.append( control( 'opacity' ) );
 				}
 				box.append(
-					popupGroup( 'Background', shared.background ).row,
-					popupGroup( 'Border', shared.border ).row,
-					control( 'box-shadow' ),
-					control( 'filter' )
+					partSection(
+						wrapper ? 'Effects' : 'More styles',
+						extra,
+						false
+					)
 				);
 			} else if ( tab === 'Layout' ) {
 				if ( ! gallery ) {
@@ -3165,7 +3922,166 @@
 			}
 			return nav;
 		}
-		function inspector( node ) {
+		// Build shortcuts from this widget's actual controls, including conditional
+		// fields and addon sections. Avoid creating other tabs until a search starts.
+		function controlFinder( node, tabs ) {
+			const search = el( 'input', {
+				type: 'search',
+				'aria-label': 'Search controls',
+				placeholder: 'Find a control…',
+			} );
+			const results = el( 'div', { class: 'ox-control-results' } );
+			const box = el(
+				'div',
+				{ class: 'ox-control-finder' },
+				search,
+				results
+			);
+			const selector =
+				'[data-property], [data-control-group], .oxilay-field, details[data-group]';
+			let index;
+			function build() {
+				const start = tab,
+					items = [];
+				try {
+					for ( const name of tabs ) {
+						tab = name;
+						const controlsTab =
+							tab === start
+								? box.parentElement
+								: inspector( node, true );
+						const controls =
+							controlsTab.querySelectorAll( selector );
+						controls.forEach( ( row, i ) => {
+							const key = row.dataset.property,
+								group = row.dataset.controlGroup;
+							const caption = key
+								? row.querySelector( '.oxilay-caption' )
+										?.firstChild?.textContent ||
+								  label( key )
+								: row.dataset.group ||
+								  row.firstElementChild?.textContent;
+							if ( ! caption || caption.length > 64 ) {
+								return;
+							}
+							const terms = [
+								caption,
+								key,
+								group,
+								...( cfg.groups[ group ] || [] ),
+							]
+								.filter( Boolean )
+								.join( ' ' )
+								.replaceAll( '-', ' ' )
+								.toLowerCase();
+							items.push( { name, caption, terms, i } );
+						} );
+					}
+				} finally {
+					tab = start;
+				}
+				return items;
+			}
+			function reveal( item ) {
+				tab = item.name;
+				sidebar();
+				const target = side.querySelectorAll(
+					'.oxilay-section ' +
+						selector.split( ', ' ).join( ', .oxilay-section ' )
+				)[ item.i ];
+				if ( ! target ) {
+					return;
+				}
+				for (
+					let parent = target;
+					parent;
+					parent = parent.parentElement
+				) {
+					if ( parent.matches( 'details' ) ) {
+						parent.open = true;
+					}
+				}
+				target.scrollIntoView( { block: 'nearest' } );
+				const trigger = target.querySelector(
+					':scope > .oxilay-edit-effect'
+				);
+				if ( trigger ) {
+					trigger.click();
+				} else {
+					target
+						.querySelector(
+							'summary,input,select,textarea,[contenteditable=true],button:not(.oxilay-reset)'
+						)
+						?.focus( { preventScroll: true } );
+				}
+				target.classList.add( 'ox-control-found' );
+				setTimeout(
+					() => target.classList.remove( 'ox-control-found' ),
+					1400
+				);
+			}
+			search.oninput = () => {
+				results.replaceChildren();
+				const query = search.value
+					.trim()
+					.toLowerCase()
+					.replaceAll( '-', ' ' );
+				if ( ! query ) {
+					return;
+				}
+				index ??= build();
+				const matches = index
+					.filter( ( item ) => item.terms.includes( query ) )
+					.sort(
+						( a, b ) =>
+							a.terms.indexOf( query ) - b.terms.indexOf( query )
+					);
+				for ( const item of matches ) {
+					const result = button( item.caption, () => reveal( item ) );
+					result.append( el( 'small', {}, item.name ) );
+					results.append( result );
+				}
+				if ( ! matches.length ) {
+					results.append(
+						el(
+							'small',
+							{ role: 'status' },
+							'No matching controls for this element.'
+						)
+					);
+				}
+			};
+			box.onkeydown = ( e ) => {
+				const buttons = Array.from(
+					results.querySelectorAll( 'button' )
+				);
+				if ( e.key === 'Escape' && search.value ) {
+					e.stopPropagation();
+					e.preventDefault();
+					search.value = '';
+					results.replaceChildren();
+					search.focus();
+				}
+				if ( ! buttons.length ) {
+					return;
+				}
+				if ( e.key === 'Enter' && e.target === search ) {
+					e.preventDefault();
+					buttons[ 0 ].click();
+				}
+				if ( [ 'ArrowDown', 'ArrowUp' ].includes( e.key ) ) {
+					e.preventDefault();
+					(
+						buttons[
+							buttons.indexOf( e.target ) +
+								( e.key === 'ArrowDown' ? 1 : -1 )
+						] || search
+					).focus();
+				}
+			};
+			return box;
+		}
+		function inspector( node, indexing = false ) {
 			const def =
 				Object.hasOwn( cfg.widgets, node.type ) &&
 				cfg.widgets[ node.type ];
@@ -3206,77 +4122,57 @@
 					sidebar();
 				} )
 			);
+			if ( ! indexing ) {
+				box.append( controlFinder( node, tabs ) );
+			}
 			if ( tab !== 'Content' ) {
 				box.append( deviceBar() );
 			}
+			const hint = tab === 'Content' && contentHints[ node.type ];
+			if ( hint ) {
+				box.append(
+					el( 'p', { class: 'oxilay-inspector-hint' }, hint )
+				);
+			}
+			if (
+				tab === 'Content' &&
+				[ 'mode-toggle', 'color-mode' ].includes( node.type )
+			) {
+				box.append(
+					fieldRow(
+						'Preview only',
+						OxilayDesign.previewChoices( previewPalette )
+					)
+				);
+			}
 			const count = widgetControls( box, def, node );
 			if ( tab === 'Content' ) {
-				if ( ! count ) {
+				if ( ! count && ! hint ) {
 					box.append(
 						el( 'p', {}, 'Content comes from WordPress.' )
 					);
 				}
+			} else if ( tab === 'Style' ) {
+				styleGroups( box, node, def );
 			} else {
 				const groups = el( 'div', {} );
 				styleGroups( groups, node, def );
-				// Keep popover controls together under a single collapsible heading.
-				let rows = [];
-				const titles =
-					{
-						Advanced: [ 'Spacing & sizing' ],
-						Layout: [ 'Items' ],
-						Style: [
-							'Part & state',
-							'Typography & spacing',
-							'Surface & effects',
-						],
-					}[ tab ] || [];
-				const flush = () => {
-					if ( ! rows.length ) {
-						return;
-					}
-					let title = titles.shift() || 'Appearance';
-					if (
-						tab === 'Style' &&
-						rows.some(
-							( row ) =>
-								row.querySelector(
-									'[aria-label="Edit Background"]'
-								) ||
-								row.dataset.property === 'box-shadow' ||
-								row.dataset.property === 'filter'
-						)
-					) {
-						title = 'Surface & effects';
-					}
-					if (
-						title === 'Typography & spacing' &&
-						( part === 'icon' ||
-							node.type === 'icon' ||
-							part === 'image' ||
-							part === 'video' )
-					) {
-						title = 'Spacing';
-					}
-					box.append(
-						section(
-							title,
-							rows,
-							true,
-							node.type + '-' + tab + '-' + part
-						)
+				const rows = [ ...groups.children ].filter(
+					( row ) => ! row.matches( '.oxilay-fold' )
+				);
+				if ( rows.length ) {
+					const title =
+						tab === 'Advanced' ? 'Spacing & sizing' : 'Items';
+					const fold = section(
+						title,
+						[],
+						true,
+						node.type + '-' + tab
 					);
-					rows = [];
-				};
-				for ( const row of [ ...groups.children ] ) {
-					if ( row.matches( '.oxilay-fold' ) ) {
-						flush();
-						box.append( row );
-					} else {
-						rows.push( row );
-					}
+					rows[ 0 ].before( fold );
+					fold.querySelector( '.oxilay-fold-body' ).append( ...rows );
 				}
-				flush();
+				box.append( ...groups.children );
 			}
 			if ( tabOwner( node.id ) ) {
 				box.append(
@@ -3433,6 +4329,7 @@
 						name,
 						{
 							kind,
+							live: true,
 						},
 						settings[ key ],
 						( v ) => change( key, v ),
@@ -3779,10 +4676,33 @@
 					live.apply( ( tree ) =>
 						syncBaseColors( tree.ownerDocument )
 					);
-				} else {
-					reloadCanvas();
+				} else if ( canvas ) {
+					const draw = ( tree ) => {
+						if ( key === 'presets' ) {
+							for ( const [ id, { node } ] of store.index ) {
+								if (
+									node.style &&
+									JSON.stringify( node.style ).includes(
+										'"@'
+									)
+								) {
+									window.OxilayInstant.widget(
+										viewNode( id, tree ),
+										node,
+										'style'
+									);
+								}
+							}
+						}
+						window.OxilayInstant.site( tree.ownerDocument, key );
+					};
+					if ( root ) {
+						draw( root );
+					}
+					live.apply( draw );
+					deferCanvas();
 				}
-				if ( ! value ) {
+				if ( ! value && ! gesture ) {
 					sidebar();
 				}
 			}
@@ -4465,10 +5385,10 @@
 						href: cfg.wpEditor || cfg.exit,
 					},
 					cfg.wpEditor ? 'WordPress editor' : 'Theme Builder'
-				),
-				el( 'span', {}, store.engine ? 'Rust / WASM' : 'JS fallback' )
+				)
 			);
 			side.replaceChildren( header, content, footer );
+			app.dataset.engine = store.engine ? 'wasm' : 'js';
 			syncPanelButtons();
 			previewState();
 			content.scrollTop = scroll;
@@ -4868,6 +5788,76 @@
 			}
 			return ok;
 		}
+		window.OxilayAssistant?.connect( {
+			context: () => ( {
+				device,
+				panel,
+				selectedType: store.index.get( selected )?.node.type,
+			} ),
+			insert( blocks, inside ) {
+				if ( ! blocks?.length ) {
+					return false;
+				}
+				const target = inside
+					? store.index.get( selected )?.node
+					: null;
+				if ( inside && target?.type !== 'container' ) {
+					return false;
+				}
+				const all = structuredClone( store.blocks );
+				const additions = structuredClone( blocks );
+				const used = new Set();
+				const anchors = new Map();
+				let destinationList = all;
+				function walk( nodes, visit ) {
+					for ( const node of nodes ) {
+						visit( node );
+						if ( node.children ) {
+							walk( node.children, visit );
+						}
+					}
+				}
+				walk( all, ( node ) => {
+					if ( node.cssId ) {
+						used.add( node.cssId );
+					}
+					if ( node.id === target?.id ) {
+						destinationList = node.children;
+					}
+				} );
+				walk( additions, ( node ) => {
+					node.id = newId();
+					if ( node.cssId ) {
+						const original = node.cssId;
+						let suffix = 2;
+						while ( used.has( node.cssId ) ) {
+							node.cssId = original + '-' + suffix++;
+						}
+						used.add( node.cssId );
+						if ( ! anchors.has( '#' + original ) ) {
+							anchors.set( '#' + original, '#' + node.cssId );
+						}
+					}
+				} );
+				function relink( props ) {
+					for ( const [ key, value ] of Object.entries( props ) ) {
+						if ( typeof value === 'object' && value ) {
+							relink( value );
+						} else if ( key === 'url' && anchors.has( value ) ) {
+							props[ key ] = anchors.get( value );
+						}
+					}
+				}
+				walk( additions, ( node ) => relink( node.props ) );
+				destinationList.push( ...additions );
+				if ( ! replaceContent( all ) ) {
+					return false;
+				}
+				inspect( additions[ 0 ].id );
+				notify( 'Template inserted. Undo to remove it.' );
+				return true;
+			},
+		} );
 		function exportBlocks( blocks ) {
 			const text = JSON.stringify( {
 				oxilay: 1,
@@ -5318,6 +6308,7 @@
 					() =>
 						openPanel( settings ? 'Page Settings' : 'Conditions' ),
 				],
+				[ 'Live Preview', openLivePreview ],
 				[ 'Saved versions', versions ],
 				[ 'User Preferences', () => openPanel( 'User Preferences' ) ],
 				[ 'Save draft', () => save( 'draft' ), 'Ctrl / ⌘ S' ],
@@ -5341,6 +6332,15 @@
 				}
 				if ( node ) {
 					commands.unshift(
+						[
+							'Find a control',
+							() => {
+								inspect( node.id );
+								side.querySelector(
+									'.ox-control-finder input'
+								)?.focus();
+							},
+						],
 						[ 'Rename element', () => rename( node ), 'F2' ],
 						[
 							'Duplicate element',
@@ -5837,6 +6837,7 @@
 			form.remove();
 		}
 		async function reloadCanvas() {
+			clearTimeout( pageTimer );
 			const generation = ++canvasGeneration,
 				revisionAtLoad = serial;
 			const next = el( 'iframe', {

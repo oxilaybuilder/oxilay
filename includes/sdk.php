@@ -133,7 +133,7 @@ function oxilay_catalog() {
 add_action(
 	'init',
 	static function () {
-		wp_register_script( 'oxilay-sdk', OXILAY_URL . 'assets/js/sdk.js', array( 'wp-hooks' ), OXILAY_VERSION, true );
+		wp_register_script( 'oxilay-sdk', oxilay_asset_url( 'assets/js/sdk.js' ), array( 'wp-hooks' ), OXILAY_VERSION, true );
 		do_action( 'oxilay/controls/register', oxilay_controls_manager() ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
 		do_action( 'oxilay/elements/register', oxilay_elements_manager() ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
 		do_action( 'oxilay/register_assets' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.

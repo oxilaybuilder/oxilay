@@ -78,6 +78,16 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 			.selectOption( 'hsl' );
 		await scan( 'Style and picker' );
 		await page.keyboard.press( 'Escape' );
+		await button( 'Edit Typography' ).click();
+		await page
+			.getByRole( 'combobox', { name: 'Font family', exact: true } )
+			.click();
+		await page
+			.getByRole( 'option', { name: 'ABeeZee Google', exact: true } )
+			.waitFor();
+		await scan( 'Font picker' );
+		await page.keyboard.press( 'Escape' );
+		await page.keyboard.press( 'Escape' );
 		await page.getByLabel( 'Oxilay menu', { exact: true } ).click();
 		await button( 'Site Settings' ).click();
 		await scan( 'Site Settings' );

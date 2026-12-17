@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Oxilay
  * Description: Visual page and theme builder for WordPress with a Rust-powered document editor.
- * Version: 0.21.0
+ * Version: 1.0.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Oxilay
@@ -18,7 +18,23 @@ if ( defined( 'OXILAY_DIR' ) ) {
 }
 define( 'OXILAY_DIR', __DIR__ );
 define( 'OXILAY_URL', plugin_dir_url( __FILE__ ) );
-const OXILAY_VERSION = '0.21.0';
-foreach ( array( 'storage', 'icons', 'catalog', 'sdk', 'document', 'presets', 'design', 'render', 'theme', 'page', 'versions', 'api', 'dashboard', 'admin', 'frontend' ) as $oxilay_module ) {
+const OXILAY_VERSION = '1.0.0';
+/**
+ * Use the release build when available. Allow unbuilt checkouts and WordPress debug mode.
+ *
+ * @param string $path Relative plugin path to an original stylesheet or script.
+ * @return string
+ */
+function oxilay_asset_url( $path ) {
+	if ( ! defined( 'SCRIPT_DEBUG' ) || ! SCRIPT_DEBUG ) {
+		$minified = preg_replace( '/\.(js|css)$/D', '.min.$1', $path );
+		if ( is_file( OXILAY_DIR . '/' . $minified ) ) {
+			return OXILAY_URL . $minified;
+		}
+	}
+	return OXILAY_URL . $path;
+}
+
+foreach ( array( 'storage', 'icons', 'catalog', 'sdk', 'document', 'presets', 'design', 'render', 'theme', 'page', 'versions', 'api', 'dashboard', 'mcp', 'mcp-setup', 'assistant-provider', 'assistant', 'admin', 'frontend' ) as $oxilay_module ) {
 	require_once OXILAY_DIR . "/includes/$oxilay_module.php";
 }

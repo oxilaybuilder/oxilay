@@ -59,9 +59,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 		p.on( 'pageerror', ( e ) => errors.push( e.message ) );
 		await p.goto( url );
 		await p
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 		return p;
@@ -143,7 +144,7 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 		await set( 'Recover me' );
 		await p.waitForTimeout( 1500 );
 		if ( process.env.OXILAY_CRASH_TEST === '1' ) {
-			await status( 'JS fallback' );
+			await p.locator( '#oxilay-editor[data-engine=js]' ).waitFor();
 			await status( 'Switched to JavaScript' );
 			const session = await context.newCDPSession( p );
 			const crashed = p.waitForEvent( 'crash' );

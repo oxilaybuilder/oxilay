@@ -2,22 +2,28 @@
 
 Oxilay is a WordPress plugin for building pages and theme templates in a full-screen visual editor. The editor runs on a bundled Rust engine compiled to WebAssembly (WASM). PHP renders the pages visitors see.
 
-**Version 0.21.0 is a pre-release for testing.** [Download the WordPress plugin](https://github.com/oxilaybuilder/oxilay/releases/download/v0.21.0/oxilay-0.21.0.zip) or read the [release notes](https://github.com/oxilaybuilder/oxilay/releases/tag/v0.21.0).
+**[Download Oxilay 1.0.0 for WordPress](https://github.com/oxilaybuilder/oxilay/releases/download/v1.0.0/oxilay-1.0.0.zip)** · [All releases](https://github.com/oxilaybuilder/oxilay/releases) · [Read the release notes](docs/release-1.0.0.md).
+
+Oxilay provides one Assistant conversation for questions, navigation, pages and theme templates. In **Oxilay → AI & MCP**, connect your provider and save a model to show Assistant in the admin and editor headers. External agents use the separate MCP URL and Oxilay key. [Assistant guide (Indonesian)](docs/release-0.27.0.md) · [Published packages](https://github.com/oxilaybuilder/oxilay/releases).
 
 The installation ZIP includes the plugin, the compiled WASM module, and the Rust source. The developer package, `dist/oxilay-source.zip`, also includes lint configuration, release scripts, tests, and a sample add-on.
 
 The following guides and release notes are in Indonesian. They cover [containers, nested tabs, and navigation](docs/release-0.21.0.md), [the color picker and widgets](docs/release-0.20.0.md), [the redesigned dashboard](docs/release-0.19.0.md), [Site Settings](docs/release-0.18.0.md), [Structure performance](docs/release-0.16.0.md), [backward compatibility tests](docs/release-0.15.0.md), and [a comparison of editor features](docs/release-0.14.0.md).
 
+## Finding settings
+
+Select a widget and use **Find a control** to jump to a setting across tabs. Open **Oxilay → Theme Builder → Edit conditions** to edit template placement. Read the dialog before saving. Published templates without a pending draft update immediately. When a draft exists, publish it in the editor to apply its rules.
+
 ## Getting started
 
 **Requirements** — WordPress 6.2 or later and PHP 7.4 or later.
 
-1. Download **oxilay-0.21.0.zip** from the GitHub release or build `dist/oxilay.zip` from source. In WordPress, go to **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **Oxilay**.
-2. Go to **Pages → Edit with Oxilay** or create a page under **Oxilay → Dashboard → Pages → Create draft**.
+1. Download the versioned Oxilay ZIP from **Assets** in a GitHub release or build `dist/oxilay.zip` from source. In WordPress, go to **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **Oxilay**.
+2. Go to **Pages → Edit with Oxilay** or create a page under **Oxilay → Dashboard → Pages → Create draft**. In the WordPress block editor, open the **Page** sidebar and choose **Edit with Oxilay**. Save WordPress edits first.
 3. Click **+** to open **Elements**. Search for a widget or select **Show all elements**. Drag a **Container** onto the canvas to start a Flexbox layout.
 4. Drag a widget over the center of the container. Release it when the drop area lights up. You can also click **+** inside an empty container and choose a widget from the panel. Drop an element on the container's edge to place it alongside the container.
 5. Edit the widget's **Content**, set the container's **Layout**, customize widget parts under **Style**, and adjust positioning and spacing under **Advanced**. Tablet settings apply at widths up to 1024 px and mobile settings at widths up to 767 px. Reset a value to inherit the setting from the next larger device.
-6. Click the eye icon for **Live Preview** in a separate tab. Click the page title to open **Page Settings** or select **Save draft**. For published pages, visitors see the previous version until you click **Save changes**. Use **Publish** to make a draft public.
+6. Click the eye icon for **Live Preview** in a separate tab. Click it again to focus the existing preview. Click the page title to open **Page Settings** or select **Save draft**. For published pages, visitors see the previous version until you click **Save changes**. Use **Publish** to make a draft public.
 
 Click the **Oxilay** logo in the upper left to open **Site Settings**, **User Preferences**, **History**, or **Canvas Preview**, or to return to Theme Builder or WordPress. The menu adapts to the document type and your permissions. Press Escape or click outside the menu to close it.
 
@@ -140,12 +146,20 @@ See the [reference for 11 core control groups and 3 additional groups](docs/addo
 Users with the `edit_theme_options` capability can edit **Site Settings**. These include the four default colors and font families, content width, container spacing, typography, and the appearance of buttons, images, and form fields.
 
 - **Global Colors** lets you create light and dark variants for each default or custom color. See [Light and dark global colors](#light-and-dark-global-colors).
-- In **Global Fonts**, click **Add font** and enter a display name and font family. Click the globe beside **Font family** to select a global font. Use a font that the theme loads or that is available on the device. The editor does not upload or download font files.
+- In **Global Fonts**, click **Add font** and enter a display name and font family. Click the globe beside **Font family** to select a global font. Choose a [bundled Google Font](#google-fonts) or enter a family that your theme or device provides.
 - In **Design System → Global Typography**, click **Add typography** to create a named text style. Set the font, weight, size, spacing, and line height. Select a device in the style panel to adjust tablet and mobile values.
 - Open **Theme Style → Typography** to style body text, links, and H1 through H6 headings. For example, enable **Apply to all H2 headings** under H2 to set the base style for every H2 in Oxilay documents. This option is off by default to preserve existing sites.
 - In a widget, click the globe to the right of **Style → Typography** and select Primary, Secondary, Text, Accent, H1 through H6, or a custom style. Selecting H1 here changes the appearance only. The **Content** panel determines the HTML tag.
 - Create other group presets under **Design System → Global Styles → Style group → Add style**. Select a preset using the globe on the matching widget group. The link applies to one widget part and state across all devices. **Unlink and keep style** or a local edit copies the style values into the widget and removes the link. Deleting the preset restores the values recorded when the link was created.
 - In **Global Sizes**, click **Add size**, name the size, enter a number such as `1.5`, and select a unit such as `rem`. Use the globe on length controls, including font size and spacing, to apply it. Selecting a global margin or padding size sets all four sides.
+
+### Google Fonts
+
+Open **Style → Typography → Font family** on a widget, or use the typography controls in **Page Settings** or a global style. Open the dropdown to browse all 1,961 Google Fonts or type to filter. Use the arrow keys and Enter to choose a family or Escape to cancel. The Local filter shows 40 bundled families. Choose **Default** to restore inheritance.
+
+To reuse a font, open **Site Settings → Global Fonts** in the editor or the WordPress dashboard. Type a family name such as **Plus Jakarta Sans** in an editable font field to filter suggestions. Click **Save site settings**, then use the globe beside **Font family** to link a widget to that global font.
+
+Oxilay serves the [bundled fonts and licenses](assets/google-fonts/SOURCES.md) from your site. Searching stays in the browser. Selecting a family outside the local bundle loads CSS from fonts.googleapis.com and font files from fonts.gstatic.com. No API key is required. The bundle covers Latin and Latin Extended. Available weights and italics vary by family. Existing theme and system fonts remain available.
 
 ### Managing links and saving changes
 
@@ -170,7 +184,7 @@ Page-specific settings take precedence. Use **Review page colors** to open **Pag
 3. Link colors using the globe in widget, page, or site style settings. To apply the palette across the page, open **Theme Style → Body**. Choose Surface for **Body background color** and Text for **Body text color**. Check contrast in both modes. Local colors and WordPress theme colors still follow their own rules.
 4. Click **Preview colors** beside the device selector or use **Preview only** to compare the canvas and the **Live Preview** tab. **Site default** clears the preview override. **User Preferences** controls only the editor interface.
 5. Click **Save site settings** to apply the palette across Oxilay documents. Use **Save changes** or **Publish** to save widget and page settings.
-6. Add **Elements → Basic → Light/Dark Button** to a page or header for one-click switching. Set its label and visibility in **Content**. The **Color Mode Switch** widget also offers Light, Dark, and Site default so visitors can return to the site's rules. The browser stores each site's selection in local storage and synchronizes it across tabs. If storage is blocked, the selection applies only to the current page.
+6. Add **Elements → Basic → Light/Dark Button** to a page or header for one-click switching. Use **Content → Appearance** to choose an icon switch, plain switch or single icon. Use **Style → Style part** to adjust the track, sliding indicator and icons. The **Color Mode Switch** widget also offers Light, Dark, and Site default so visitors can return to the site's rules. The browser stores each site's selection in local storage and synchronizes it across tabs. If storage is blocked, the selection applies only to the current page.
 
 ## Icon library
 
@@ -207,22 +221,23 @@ node --test tests/*.test.cjs
 
 Use Rust with the WASM target above, Python 3.9+, Node.js 22, and PHP CLI. The version must match across the plugin header, the `OXILAY_VERSION` constant, `readme.txt`, and `package.json`. The Rust crate has its own version.
 
-Run the following commands from the project root to rebuild WASM, test the package, and verify its checksum.
+Run the following commands from the project root. The build runs PostCSS with Autoprefixer and cssnano on assets/css, Terser on assets/js, and compiles WASM before packaging. The installation ZIP contains the original and minified files. Set SCRIPT_DEBUG to true to load the originals. Run `npm run build:assets` after editing a source file and `npm run check:assets` to verify the generated files without rewriting them.
 
 ```sh
+npm ci --ignore-scripts
 export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-python3 build-release.py --tag v0.21.0
-(cd dist && sha256sum --check oxilay-0.21.0.zip.sha256)
+python3 build-release.py --tag v1.0.0
+(cd dist && sha256sum --check oxilay-1.0.0.zip.sha256)
 ```
 
 For a new release, update the version numbers and add release notes in `docs/release-X.Y.Z.md`. Once the changes are on the main branch, tag the release commit and push the tag to GitHub. Replace the example version below with the new version.
 
 ```sh
-git tag -a v0.21.0 -m "Oxilay 0.21.0"
-git push origin v0.21.0
+git tag -a v1.0.0 -m "Oxilay 1.0.0"
+git push origin v1.0.0
 ```
 
-[GitHub Actions](.github/workflows/release.yml) compiles the tagged Rust source with locked dependencies, runs the Rust and Node tests, and checks PHP syntax. After all checks pass, it publishes the installation ZIP and SHA-256 checksum. Versions in the 0.x series are marked as pre-releases. Use **Re-run jobs** to retry a failure that occurred before publication. The workflow never overwrites an existing release.
+[GitHub Actions](.github/workflows/release.yml) compiles the tagged Rust source with locked dependencies, runs the Rust and Node tests, and checks PHP syntax. After all checks pass, it publishes the installation ZIP, SHA-256 checksum, and developer source archive. Versions in the 0.x series are marked as pre-releases. Use **Re-run jobs** to retry a failure that occurred before publication. The workflow never overwrites an existing release.
 
 ## Integration tests
 
@@ -242,6 +257,7 @@ Use an isolated WordPress installation. Several tests publish sample content or 
 | `OXILAY_DESIGN_TEST=1 node tests/design-editor.cjs` | Interactive design controls. Use an administrator account. The test changes and restores global settings and publishes test content. Repeat on a separate page with `OXILAY_ENGINE=js` to check the fallback. |
 | `OXILAY_DESIGN_TEST=1 node tests/body-editor.cjs` | Body styles, unset color indicators, responsive spacing, and the visitor's mode switch. Choose `OXILAY_LAYOUT=canvas`, `full`, or `theme`. The test publishes sample content and restores site settings. |
 | `OXILAY_DESIGN_TEST=1 node tests/color-modes.cjs` | Global palettes, previews, device modes, visitor preferences, and synchronization across tabs. The test publishes a sample page and restores site settings. Use `OXILAY_TEST_BROWSER=firefox` or `webkit` to test other Playwright browsers. |
+| `OXILAY_DESIGN_TEST=1 node tests/fonts-editor.cjs` | Local Google Fonts in the dashboard, widget controls, global links and published page. This test publishes a heading and restores site settings. |
 | `OXILAY_DESIGN_TEST=1 node tests/globals-editor.cjs` | Custom value links, group resets, icons, and public output. The test restores site settings afterward. |
 | `OXILAY_DESIGN_TEST=1 node tests/live-preview.cjs` | Menus, live updates without reloading, preview tab reuse, and draft isolation from the public page. This test opens two tabs and requires a test administrator account. |
 | `OXILAY_DESIGN_TEST=1 node tests/preferences-editor.cjs` | Editor themes and control groups. The test changes the account theme, publishes a sample button, compares the canvas with the public page, and restores the account theme. |

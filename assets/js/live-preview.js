@@ -16,10 +16,40 @@ window.OxilayLivePreview = class OxilayLivePreview {
 
 	open( submit ) {
 		if ( this.active ) {
-			this.session.tab.focus();
-			return;
+			const { tab: existing, doc, name: target } = this.session;
+			try {
+				if (
+					( doc && existing.document === doc ) ||
+					( ! doc && this.session.queue )
+				) {
+					// A named target activates the existing tab in browsers that ignore
+					// focus() on a disowned popup. Never navigate or repost its contents.
+					// WebKit can create a new browsing context for an existing name after
+					// opener was cleared. Use its WindowProxy directly on those engines.
+					const webkit =
+						/AppleWebKit/.test( navigator.userAgent ) &&
+						! /Chrome|Chromium/.test( navigator.userAgent );
+					if ( ! webkit && existing.name === target ) {
+						const activated = window.open( '', target );
+						if ( activated && activated !== existing ) {
+							activated.close();
+						}
+					}
+					existing.focus();
+					existing.opener = null;
+					return;
+				}
+			} catch {
+				// The user navigated elsewhere. Leave that tab alone.
+			}
+			this.session = null;
 		}
-		const tab = window.open( '', '_blank' );
+		const name =
+			'oxilay-preview-' +
+			Array.from( crypto.getRandomValues( new Uint32Array( 4 ) ) ).join(
+				'-'
+			);
+		const tab = window.open( '', name );
 		if ( ! tab ) {
 			this.notify(
 				'Allow pop-ups for this site to open Live Preview.',
@@ -27,7 +57,7 @@ window.OxilayLivePreview = class OxilayLivePreview {
 			);
 			return;
 		}
-		const session = { tab, queue: [], doc: null };
+		const session = { name, tab, queue: [], doc: null };
 		this.session = session;
 		try {
 			tab.opener = null;

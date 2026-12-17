@@ -49,9 +49,11 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 				} );
 				await page.goto( url );
 				await page
-					.getByText( wasm ? 'Rust / WASM' : 'JS fallback', {
-						exact: true,
-					} )
+					.locator(
+						'#oxilay-editor[data-engine="' +
+							( wasm ? 'wasm' : 'js' ) +
+							'"]'
+					)
 					.waitFor();
 				const panel = await page
 					.getByRole( 'button', { name: 'Structure', exact: true } )

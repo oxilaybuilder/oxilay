@@ -6,7 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-$panels = array(
+$oxilay_panels = array(
 	'color'      => __( 'Global colors', 'oxilay' ),
 	'font'       => __( 'Global fonts', 'oxilay' ),
 	'size'       => __( 'Global sizes', 'oxilay' ),
@@ -19,7 +19,7 @@ $panels = array(
 <div id="ox-design">
 	<div class="ox-head ox-design-head">
 		<div>
-			<h1><?php echo esc_html( $title ); ?></h1>
+			<h1><?php echo esc_html( $oxilay_title ); ?></h1>
 			<p><?php esc_html_e( 'Saved changes apply across your site.', 'oxilay' ); ?></p>
 		</div>
 		<div class="ox-actions">
@@ -30,8 +30,8 @@ $panels = array(
 	<p role="status" data-status></p>
 	<div class="ox-design-layout">
 		<nav aria-label="<?php esc_attr_e( 'Design sections', 'oxilay' ); ?>">
-			<?php foreach ( $panels as $key => $panel ) : ?>
-				<button type="button" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="ox-fields" aria-pressed="<?php echo 'color' === $key ? 'true' : 'false'; ?>"><?php echo esc_html( $panel ); ?></button>
+			<?php foreach ( $oxilay_panels as $oxilay_key => $oxilay_panel ) : ?>
+				<button type="button" data-tab="<?php echo esc_attr( $oxilay_key ); ?>" aria-controls="ox-fields" aria-pressed="<?php echo 'color' === $oxilay_key ? 'true' : 'false'; ?>"><?php echo esc_html( $oxilay_panel ); ?></button>
 			<?php endforeach; ?>
 		</nav>
 		<section id="ox-fields" aria-label="<?php esc_attr_e( 'Edit site styles', 'oxilay' ); ?>">

@@ -1,0 +1,126 @@
+/* Shared by the editor and Site Settings. Keep the results above scroll panels. */
+.ox-font-picker {
+ position:relative;
+ min-width:0;
+ width:100%;
+ --face-paper:var(--surface, var(--ox-paper,#fff));
+ --face-ink:var(--text,var(--ox-text,#151719));
+ --face-dim:var(--secondary,var(--ox-dim,#59616f));
+ --face-line:var(--line,var(--ox-line,#d8dbe0));
+}
+
+.ox-font-picker::after {
+ content:"";
+ pointer-events:none;
+ position:absolute;
+ inset-inline-end:13px;
+ top:50%;
+ width:6px;
+ height:6px;
+ transform:translateY(-70%) rotate(45deg);
+ border:solid var(--face-dim);
+ border-width:0 1.5px 1.5px 0;
+}
+
+.ox-font-picker:has([aria-expanded="true"])::after {
+ transform:translateY(-30%) rotate(225deg);
+}
+
+:is(#oxilay-editor,#oxilay-admin) .ox-font-picker .ox-font-input[role="combobox"] {
+ width:100%;
+ min-width:0;
+ padding-inline-end:32px;
+ margin:0;
+ cursor:pointer;
+ text-overflow:ellipsis;
+}
+
+:is(#oxilay-editor,#oxilay-admin) .ox-font-picker .ox-font-input[aria-expanded="true"] {
+ cursor:text;
+}
+
+.ox-font-picker .ox-font-menu {
+ position:fixed;
+ z-index:100050;
+ inset:auto;
+ margin:0;
+ padding:0;
+ border:1px solid var(--face-line);
+ border-radius:7px;
+ box-sizing:border-box;
+ box-shadow:0 8px 28px #1112;
+ background:var(--face-paper);
+ color:var(--face-ink);
+ font:inherit;
+ overflow:hidden;
+}
+
+.ox-font-picker .ox-font-menu[hidden] {display:none}
+
+.ox-font-count {
+ padding:9px 12px;
+ font-size:12px;
+ font-weight:500;
+ border-bottom:1px solid var(--face-line);
+ color:var(--face-dim);
+}
+
+.ox-font-results {
+ position:relative;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+}
+
+.ox-font-option {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ font-size:13px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+ cursor:pointer;
+ padding:8px 12px;
+ border-inline-start:3px solid transparent;
+}
+
+.ox-font-origin {
+ color:var(--face-dim);
+ font:inherit;
+ font-size:11px;
+}
+
+.ox-font-option[aria-selected="true"] {
+ font-weight:600;
+ border-inline-start-color:var(--ox-brand);
+}
+
+.ox-font-option:hover,
+.ox-font-option[data-active] {
+ background:color-mix(in srgb,var(--ox-brand) 13%,var(--face-paper));
+}
+
+.ox-font-filters {
+ display:flex;
+ padding:6px 8px 0;
+ gap:4px;
+}
+
+:is(#oxilay-editor,#oxilay-admin) .ox-font-filters .ox-font-filter {
+ min-height:26px;
+ width:auto;
+ padding:2px 9px;
+ border:0;
+ border-radius:4px;
+ background:transparent;
+ color:var(--face-dim);
+ cursor:pointer;
+ font:inherit;
+ font-size:12px;
+}
+
+:is(#oxilay-editor,#oxilay-admin) .ox-font-filters .ox-font-filter:is([aria-pressed="true"],:hover) {
+ color:var(--face-ink);
+ background:color-mix(in srgb,var(--ox-brand) 15%,var(--face-paper));
+}

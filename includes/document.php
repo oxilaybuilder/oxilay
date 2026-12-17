@@ -114,6 +114,11 @@ function oxilay_styles( $input, $type ) {
 		foreach ( array_merge( array( 'root' ), $parts ) as $part ) {
 			$allowed = $groups['Style'];
 			if ( 'root' !== $part ) {
+				if ( 'color-mode' === $type && 'group' === $part ) {
+					$allowed += array_intersect_key( $groups['Layout'], array_flip( array( 'flex-direction', 'column-gap', 'row-gap' ) ) );
+				} elseif ( ( 'mode-toggle' === $type && 'button' === $part ) || ( 'color-mode' === $type && 'option' === $part ) ) {
+					$allowed['column-gap'] = $groups['Layout']['column-gap'];
+				}
 				$allowed += array_intersect_key( $groups['Advanced'], array_flip( array( 'width', 'height', 'max-width', 'min-height', 'transition-duration' ) ) );
 				foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
 					$allowed[ 'margin-' . $side ]  = 'length';

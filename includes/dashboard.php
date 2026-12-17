@@ -11,8 +11,8 @@ defined( 'ABSPATH' ) || exit;
  * Load the same local color controls in the editor and Site Settings.
  */
 function oxilay_enqueue_color_picker() {
-	wp_enqueue_style( 'oxilay-color-picker', OXILAY_URL . 'assets/css/color-picker.css', array(), OXILAY_VERSION );
-	wp_enqueue_script( 'oxilay-color-picker', OXILAY_URL . 'assets/js/color-picker.js', array(), OXILAY_VERSION, true );
+	wp_enqueue_style( 'oxilay-color-picker', oxilay_asset_url( 'assets/css/color-picker.css' ), array(), OXILAY_VERSION );
+	wp_enqueue_script( 'oxilay-color-picker', oxilay_asset_url( 'assets/js/color-picker.js' ), array(), OXILAY_VERSION, true );
 }
 
 /**
@@ -35,6 +35,7 @@ function oxilay_admin_sections() {
 		'oxilay'               => array( __( 'Dashboard', 'oxilay' ), 'edit_pages' ),
 		'oxilay-theme-builder' => array( __( 'Theme Builder', 'oxilay' ), 'edit_theme_options' ),
 		'oxilay-site-settings' => array( __( 'Site Settings', 'oxilay' ), 'edit_theme_options' ),
+		'oxilay-mcp'           => array( __( 'AI & MCP', 'oxilay' ), 'manage_options' ),
 		'oxilay-settings'      => array( __( 'Settings', 'oxilay' ), 'manage_options' ),
 		'oxilay-tools'         => array( __( 'Tools', 'oxilay' ), 'manage_options' ),
 	);
@@ -67,18 +68,38 @@ add_action(
 		if ( ! isset( oxilay_admin_sections()[ $slug ] ) || ( 'oxilay' === $slug && absint( oxilay_admin_route( 'post' ) ) ) || get_plugin_page_hookname( $slug, 'oxilay' ) !== $hook ) {
 			return;
 		}
-		wp_enqueue_style( 'oxilay-dashboard', OXILAY_URL . 'assets/css/dashboard.css', array( 'dashicons' ), OXILAY_VERSION );
-		wp_enqueue_script( 'oxilay-dashboard', OXILAY_URL . 'assets/js/dashboard.js', array(), OXILAY_VERSION, true );
+		wp_enqueue_style( 'oxilay-dashboard', oxilay_asset_url( 'assets/css/dashboard.css' ), array( 'dashicons' ), OXILAY_VERSION );
+		wp_enqueue_script( 'oxilay-dashboard', oxilay_asset_url( 'assets/js/dashboard.js' ), array(), OXILAY_VERSION, true );
+		oxilay_assistant_enqueue();
+		if ( 'oxilay-mcp' === $slug && current_user_can( 'manage_options' ) ) {
+			wp_enqueue_style( 'oxilay-mcp', oxilay_asset_url( 'assets/css/mcp.css' ), array( 'oxilay-dashboard' ), OXILAY_VERSION );
+			wp_enqueue_script( 'oxilay-mcp', oxilay_asset_url( 'assets/js/mcp.js' ), array( 'oxilay-dashboard', 'wp-i18n' ), OXILAY_VERSION, true );
+			wp_set_script_translations( 'oxilay-mcp', 'oxilay' );
+			wp_enqueue_script( 'oxilay-mcp-setup', oxilay_asset_url( 'assets/js/mcp-setup.js' ), array( 'oxilay-mcp' ), OXILAY_VERSION, true );
+			wp_set_script_translations( 'oxilay-mcp-setup', 'oxilay' );
+		}
+		if ( 'oxilay-theme-builder' === $slug && current_user_can( 'edit_theme_options' ) ) {
+			wp_enqueue_script( 'oxilay-conditions', oxilay_asset_url( 'assets/js/conditions.js' ), array( 'oxilay-dashboard' ), OXILAY_VERSION, true );
+			wp_localize_script(
+				'oxilay-conditions',
+				'oxilayConditions',
+				array(
+					'endpoint' => rest_url( 'oxilay/v1/conditions/' ),
+					'nonce'    => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
 		if ( 'oxilay-site-settings' === $slug && current_user_can( 'edit_theme_options' ) ) {
 			oxilay_enqueue_color_picker();
+			oxilay_enqueue_fonts( true );
 			$config = array(
 				'fields'   => oxilay_design_fields(),
 				'design'   => oxilay_design_data(),
 				'endpoint' => rest_url( 'oxilay/v1/site-settings' ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
 			);
-			wp_enqueue_script( 'oxilay-admin-design', OXILAY_URL . 'assets/js/admin-design.js', array( 'oxilay-dashboard', 'oxilay-color-picker' ), OXILAY_VERSION, true );
-			wp_add_inline_script( 'oxilay-admin-design', 'window.oxilayAdminDesign=' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
+					wp_enqueue_script( 'oxilay-admin-design', oxilay_asset_url( 'assets/js/admin-design.js' ), array( 'oxilay-dashboard', 'oxilay-color-picker', 'oxilay-fonts' ), OXILAY_VERSION, true );
+					wp_add_inline_script( 'oxilay-admin-design', 'window.oxilayAdminDesign=' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 		}
 		// Retain the WordPress site link without repeating its title on Oxilay screens.
 		add_action(
@@ -261,18 +282,18 @@ function oxilay_recent_summary( $drafts, $changes ) {
  * Render the requested non-editor screen.
  */
 function oxilay_dashboard() {
-	$slug    = oxilay_admin_route( 'page' );
-	$section = oxilay_admin_sections()[ $slug ] ?? null;
-	if ( ! $section || ! oxilay_builder_allowed() || ! current_user_can( 'edit_pages' ) || ! current_user_can( $section[1] ) ) {
+	$oxilay_slug    = oxilay_admin_route( 'page' );
+	$oxilay_section = oxilay_admin_sections()[ $oxilay_slug ] ?? null;
+	if ( ! $oxilay_section || ! oxilay_builder_allowed() || ! current_user_can( 'edit_pages' ) || ! current_user_can( $oxilay_section[1] ) ) {
 		wp_die( esc_html__( 'Access denied.', 'oxilay' ), 403 );
 	}
-	$filter    = oxilay_admin_route( 'filter' );
-	$number    = max( 1, absint( oxilay_admin_route( 'paged' ) ) );
-	$search    = sanitize_text_field( wp_unslash( $_GET['ox_search'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
-	$templates = 'oxilay-theme-builder' === $slug;
-	$all       = 'oxilay' === $slug && 'pages' === oxilay_admin_route( 'view' );
-	$can_style = current_user_can( 'edit_theme_options' );
-	$title     = $all ? __( 'Oxilay pages', 'oxilay' ) : $section[0];
+	$oxilay_filter    = oxilay_admin_route( 'filter' );
+	$oxilay_number    = max( 1, absint( oxilay_admin_route( 'paged' ) ) );
+	$oxilay_search    = sanitize_text_field( wp_unslash( $_GET['ox_search'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
+	$oxilay_templates = 'oxilay-theme-builder' === $oxilay_slug;
+	$oxilay_all       = 'oxilay' === $oxilay_slug && 'pages' === oxilay_admin_route( 'view' );
+	$oxilay_can_style = current_user_can( 'edit_theme_options' );
+	$oxilay_title     = $oxilay_all ? __( 'Oxilay pages', 'oxilay' ) : $oxilay_section[0];
 	require OXILAY_DIR . '/views/dashboard.php';
 }
 
@@ -300,17 +321,18 @@ add_action(
 /**
  * Readable display conditions for a template.
  *
- * @param int $id Template ID.
+ * @param int        $id Template ID.
+ * @param array|null $rules Optional staged rules.
  * @return string
  */
-function oxilay_admin_conditions( $id ) {
+function oxilay_admin_conditions( $id, $rules = null ) {
 	$location   = oxilay_meta( $id, '_oxilay_location' );
 	$all        = array(
 		'single' => __( 'All posts', 'oxilay' ),
 		'404'    => __( '404 requests', 'oxilay' ),
 	);
 	$conditions = array();
-	foreach ( oxilay_rules( $id ) as $rule ) {
+	foreach ( ( $rules ?? oxilay_rules( $id ) ) as $rule ) {
 		$label  = $all[ $location ] ?? __( 'Entire site', 'oxilay' );
 		$target = absint( $rule['id'] ?? 0 );
 		if ( 'entry' === $rule['target'] ) {

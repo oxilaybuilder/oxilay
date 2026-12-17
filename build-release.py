@@ -66,9 +66,10 @@ def package(name, paths, prefix="oxilay", base=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="Require a matching release tag, e.g. v0.21.0")
+    parser.add_argument("--tag", help="Require a matching release tag, e.g. v1.0.0")
     args = parser.parse_args()
     version = check_version(args.tag)
+    subprocess.run(["npm", "run", "build:assets"], cwd=ROOT, check=True)
     subprocess.run(["bash", "build-wasm.sh"], cwd=ROOT, check=True)
     subprocess.run(["cargo", "test", "--locked", "--manifest-path", "rust/Cargo.toml"],
                    cwd=ROOT, check=True)
@@ -88,7 +89,7 @@ def main():
     digest = hashlib.sha256(install.read_bytes()).hexdigest()
     (DIST / (install.name + ".sha256")).write_text(f"{digest}  {install.name}\n")
     development = [
-        "README.md", "build-release.py", "build-wasm.sh", "composer.json",
+        "README.md", "build-release.py", "build-assets.cjs", "postcss.config.cjs", "package-lock.json", "build-wasm.sh", "composer.json",
         "phpcs.xml.dist", "package.json", ".prettierrc.cjs", "eslint.config.cjs",
         "stylelint.config.cjs", ".gitignore", ".github/workflows/release.yml",
     ]

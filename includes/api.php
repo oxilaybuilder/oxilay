@@ -7,6 +7,19 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Keep private documents, credentials and previews out of shared HTTP caches.
+add_filter(
+	'rest_post_dispatch',
+	static function ( $response, $server, $request ) {
+		if ( preg_match( '#^/(?:oxilay/v1/|(?:dacsora-builder|rustpress)/v1/(?:document|render)/)#i', $request->get_route() ) ) {
+			$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+		}
+		return $response;
+	},
+	10,
+	3
+);
+
 /**
  * Check post access and template management capabilities.
  *
@@ -52,18 +65,19 @@ function oxilay_editor_data( $id ) {
  * Validate and persist one revision under a document lock.
  *
  * @param WP_REST_Request $request Authenticated REST request.
+ * @param bool            $conditions_only Update only the template rules.
  * @return array|WP_Error
  * @throws RuntimeException On a failed write during persistence.
  */
-function oxilay_rest_save( $request ) {
+function oxilay_rest_save( $request, $conditions_only = false ) {
 	global $wpdb;
 	$id       = absint( $request['id'] );
 	$location = oxilay_meta( $id, '_oxilay_location' );
-	$action   = $request->get_param( 'intent' ) ?? 'save';
+	$action   = $conditions_only ? 'save' : ( $request->get_param( 'intent' ) ?? 'save' );
 	if ( ! in_array( $action, array( 'save', 'draft', 'publish' ), true ) ) {
 		return new WP_Error( 'intent', 'Invalid save action.', array( 'status' => 400 ) );
 	}
-	$doc = oxilay_sanitize_document( apply_filters( 'oxilay/document/before_validate', $request->get_param( 'document' ), $id ) ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
+	$doc = $conditions_only ? null : oxilay_sanitize_document( apply_filters( 'oxilay/document/before_validate', $request->get_param( 'document' ), $id ) ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
 	if ( is_wp_error( $doc ) ) {
 		return $doc;
 	}
@@ -83,6 +97,16 @@ function oxilay_rest_save( $request ) {
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
+		if ( $conditions_only ) {
+			$doc    = $current['document'];
+			$action = $current['hasDraft'] ? 'draft' : 'save';
+			if ( ! $location || ! is_array( $request['rules'] ) ) {
+				return new WP_Error( 'conditions', 'Template rules required.', array( 'status' => 400 ) );
+			}
+			if ( $current['published'] && ! $current['hasDraft'] && ! current_user_can( 'publish_pages' ) ) {
+				return new WP_Error( 'publish', 'Publishing permission required.', array( 'status' => 403 ) );
+			}
+		}
 		if ( ! is_string( $request['revision'] ) || '' === $request['revision'] ) {
 			return new WP_Error( 'revision_required', 'Read the latest document before saving.', array( 'status' => 428 ) );
 		}
@@ -94,13 +118,13 @@ function oxilay_rest_save( $request ) {
 			return $rules;
 		}
 		$settings = $current['settings'];
-		if ( $settings && $request->has_param( 'settings' ) && ! ( $location && null === $request['settings'] ) ) {
+		if ( ! $conditions_only && $settings && $request->has_param( 'settings' ) && ! ( $location && null === $request['settings'] ) ) {
 			$settings = oxilay_clean_page_settings( $request['settings'], $settings );
 			if ( is_wp_error( $settings ) ) {
 				return $settings;
 			}
 		}
-		$staged = 'draft' === $action && ! in_array( get_post_status( $id ), array( 'draft', 'auto-draft' ), true );
+		$staged = $conditions_only ? $current['hasDraft'] : ( 'draft' === $action && ! in_array( get_post_status( $id ), array( 'draft', 'auto-draft' ), true ) );
 		if ( $location && ! $staged && ( $current['published'] || 'publish' === $action ) ) {
 			$valid = oxilay_check_conflicts( $id, $location, $rules );
 			if ( is_wp_error( $valid ) ) {
@@ -127,6 +151,10 @@ function oxilay_rest_save( $request ) {
 			if ( $location && ! $staged ) {
 				$values['_oxilay_rules'] = $rules;
 			}
+			if ( $conditions_only ) {
+				// Keep the exact document and page metadata, even for older schemas.
+				$values = $staged ? array( '_oxilay_draft' => array_replace( oxilay_meta( $id, '_oxilay_draft' ), array( 'rules' => $rules ) ) ) : array( '_oxilay_rules' => $rules );
+			}
 			foreach ( $values as $key => $value ) {
 				$key = oxilay_meta_key( $id, $key );
 				// Slashing JSON strings in WP metadata requires arrays rather than nested objects.
@@ -139,7 +167,7 @@ function oxilay_rest_save( $request ) {
 					throw new RuntimeException( 'Document write failed.' );
 				}
 			}
-			if ( ! $staged ) {
+			if ( ! $conditions_only && ! $staged ) {
 				// Clear both generations so an older draft cannot reappear after publishing.
 				foreach ( array( '_oxilay_draft', OXILAY_LEGACY_META['_oxilay_draft'] ) as $draft_key ) {
 					if ( metadata_exists( 'post', $id, $draft_key ) && ! delete_post_meta( $id, $draft_key ) ) {
@@ -157,7 +185,7 @@ function oxilay_rest_save( $request ) {
 				$post_fields['post_title']   = $settings['title'];
 				$post_fields['post_excerpt'] = $settings['excerpt'];
 			}
-			if ( $next_status !== $status || 'publish' === $action || ( $settings && ! $staged ) ) {
+			if ( ! $conditions_only && ( $next_status !== $status || 'publish' === $action || ( $settings && ! $staged ) ) ) {
 				$result = wp_update_post( wp_slash( $post_fields ), true );
 				if ( is_wp_error( $result ) ) {
 					throw new RuntimeException( $result->get_error_message() );
@@ -180,6 +208,10 @@ function oxilay_rest_save( $request ) {
 			wp_cache_delete( oxilay_version_key( $id ), 'options' );
 			clean_post_cache( $id );
 			return new WP_Error( 'save_failed', $error->getMessage(), array( 'status' => 500 ) );
+		}
+		// Purge only after a successful commit, including conditions-only changes.
+		if ( $location && ! $staged && $updated['published'] && $updated['revision'] !== $current['revision'] ) {
+			oxilay_clear_site_cache();
 		}
 		do_action( 'oxilay/document/saved', $id, $doc, $action ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
 		return array_merge( $updated, array( 'saved' => true ) );
@@ -237,7 +269,33 @@ add_action(
 		$allowed = static function ( $r ) {
 			return oxilay_can_edit( absint( $r['id'] ) );
 		};
-		$routes  = array(
+		register_rest_route(
+			'oxilay/v1',
+			'/conditions/(?P<id>\d+)',
+			array(
+				'methods'             => array( 'GET', 'POST' ),
+				'permission_callback' => static function ( $r ) {
+					$id = absint( $r['id'] );
+					return in_array( get_post_type( $id ), OXILAY_TEMPLATE_TYPES, true ) && oxilay_can_edit( $id );
+				},
+				'callback'            => static function ( $r ) {
+					$id = absint( $r['id'] );
+					$reading = 'GET' === $r->get_method();
+					$data = $reading ? oxilay_editor_data( $id ) : oxilay_rest_save( $r, true );
+					if ( is_wp_error( $data ) ) {
+						return $data;
+					}
+					$result = array_intersect_key( $data, array_flip( array( 'location', 'rules', 'revision', 'hasDraft', 'published', 'title' ) ) );
+					$result['summary'] = oxilay_admin_conditions( $id, $data['rules'] );
+					if ( $reading && '404' !== $data['location'] ) {
+						$result['entries'] = oxilay_condition_entries();
+						$result['categories'] = 'single' === $data['location'] ? wp_list_pluck( get_categories( array( 'hide_empty' => false ) ), 'name', 'term_id' ) : array();
+					}
+					return $result;
+				},
+			)
+		);
+		$routes = array(
 			array(
 				'methods'             => 'GET',
 				'permission_callback' => $allowed,

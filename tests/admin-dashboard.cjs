@@ -51,7 +51,7 @@ base.search = '?page=oxilay';
 		await go();
 		assert.equal(
 			await page.locator( '#toplevel_page_oxilay .wp-submenu a' ).count(),
-			5
+			6
 		);
 		assert.ok(
 			await page
@@ -59,7 +59,13 @@ base.search = '?page=oxilay';
 				.evaluate( ( e ) => e.width <= 22 )
 		);
 		assert.ok( ( await ui.locator( '.ox-title' ).count() ) <= 5 );
-		assert.equal( await ui.locator( '.ox-nav a' ).count(), 5 );
+		assert.equal( await ui.locator( '.ox-nav a' ).count(), 6 );
+		assert.equal(
+			await ui
+				.locator( '.ox-nav a[href*="page=oxilay-mcp"]' )
+				.innerText(),
+			'AI & MCP'
+		);
 		assert.equal( await ui.locator( '.ox-jump a' ).count(), 3 );
 		assert.equal( await ui.locator( '.ox-palette span' ).count(), 4 );
 		assert.equal( await ui.locator( '[data-create]' ).count(), 0 );

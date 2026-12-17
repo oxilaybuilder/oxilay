@@ -7,6 +7,60 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Google Fonts catalog. Each entry contains a family and supported axis tuples.
+ *
+ * @return array
+ */
+function oxilay_font_catalog() {
+	static $fonts;
+	if ( null === $fonts ) {
+		$fonts = wp_json_file_decode( OXILAY_DIR . '/assets/google-fonts/catalog.json', array( 'associative' => true ) ) ?? array();
+	}
+	return $fonts;
+}
+
+/**
+ * Only explicitly chosen, catalogued families may request remote styles.
+ *
+ * @param string $css Compiled declarations.
+ * @return string
+ */
+function oxilay_webfont_css( $css ) {
+	if ( false === strpos( $css, 'OxGF-' ) ) {
+		return $css;
+	}
+	return preg_replace_callback(
+		'/(?<![\w-])OxGF-[A-Za-z0-9-]+(?![\w-])/',
+		static function ( $token ) {
+			$face = oxilay_font_catalog()[ $token[0] ] ?? null;
+			if ( ! $face ) {
+				return $token[0];
+			}
+			$url = 'https://fonts.googleapis.com/css2?family=' . rawurlencode( $face[0] ) . $face[1] . '&display=swap';
+			wp_enqueue_style( 'oxilay-' . sanitize_key( $token[0] ), $url, array(), OXILAY_VERSION );
+			return '"' . $face[0] . '"';
+		},
+		$css
+	);
+}
+
+/**
+ * Load local font faces. The browser requests WOFF2 files only for matching text.
+ *
+ * @param bool $controls Whether this screen also contains font controls.
+ */
+function oxilay_enqueue_fonts( $controls = false ) {
+	wp_enqueue_style( 'oxilay-fonts', OXILAY_URL . 'assets/google-fonts/fonts.css', array(), OXILAY_VERSION );
+	if ( $controls ) {
+		wp_enqueue_style( 'oxilay-font-picker', oxilay_asset_url( 'assets/css/font-picker.css' ), array(), OXILAY_VERSION );
+		$search = oxilay_asset_url( 'assets/js/font-search.js' );
+		wp_enqueue_script( 'oxilay-font-search', $search, array(), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-fonts', oxilay_asset_url( 'assets/js/fonts.js' ), array( 'oxilay-font-search' ), OXILAY_VERSION, true );
+		wp_add_inline_script( 'oxilay-fonts', 'window.oxilayFamilies=' . wp_json_encode( oxilay_font_catalog() ) . ';window.oxilaySearchUrl=' . wp_json_encode( add_query_arg( 'ver', OXILAY_VERSION, $search ) ) . ';', 'before' );
+	}
+}
+
 // Shared by the editor, the private preview and every public Oxilay document.
 /**
  * Define the site settings, CSS properties and initial values.
@@ -404,5 +458,5 @@ function oxilay_design_css( $values ) {
 			$css  .= $limit ? '@media(max-width:' . $limit . 'px){' . $rule . '}' : $rule;
 		}
 	}
-	return $css;
+	return oxilay_webfont_css( $css );
 }

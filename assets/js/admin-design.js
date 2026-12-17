@@ -120,7 +120,8 @@
 		} );
 		text.placeholder = 'Default';
 		const percent = button( '', open, 'ox-percent' );
-		percent.setAttribute( 'aria-label', label + ' alpha control' );
+		percent.setAttribute( 'aria-haspopup', 'dialog' );
+		percent.setAttribute( 'aria-expanded', 'false' );
 		function refresh() {
 			const color = text.value.trim() || fallback();
 			const [ hex, alpha ] = splitHex( color );
@@ -130,12 +131,17 @@
 			percent.textContent = hex
 				? Math.round( ( alpha * 100 ) / 255 ) + '%'
 				: '—';
+			percent.setAttribute(
+				'aria-label',
+				label + ' opacity ' + percent.textContent
+			);
 		}
 		function apply( next ) {
 			text.value = next;
 			text.dispatchEvent( new Event( 'input' ) );
 		}
-		function open() {
+		function open( event ) {
+			const trigger = event.currentTarget;
 			dismissColor();
 			const dialog = node( 'dialog', 'ox-spectrum-dialog' );
 			const close = ( restore = false ) => {
@@ -144,10 +150,10 @@
 				}
 				dialog.close();
 				dialog.remove();
-				picker.setAttribute( 'aria-expanded', 'false' );
+				trigger.setAttribute( 'aria-expanded', 'false' );
 				dismissColor = () => {};
 				if ( restore ) {
-					picker.focus( { preventScroll: true } );
+					trigger.focus( { preventScroll: true } );
 				}
 			};
 			dismissColor = () => close();
@@ -165,7 +171,7 @@
 				)
 			);
 			root.append( dialog );
-			picker.setAttribute( 'aria-expanded', 'true' );
+			trigger.setAttribute( 'aria-expanded', 'true' );
 			dialog.oncancel = () => close( true );
 			dialog.onpointerdown = ( e ) => {
 				if ( e.target === dialog ) {
@@ -233,7 +239,10 @@
 			return colorField( name, value, commit );
 		}
 		if ( property === 'font-family' ) {
-			return input( name, value, commit );
+			const control = input( name, value, ( v ) =>
+				commit( window.OxilayFonts.resolve( v.trim() ) )
+			);
+			return window.OxilayFonts.suggest( control, value );
 		}
 		return unitField( name, value, commit, property === 'line-height' );
 	}
@@ -315,9 +324,9 @@
 			);
 			if ( current === 'font' ) {
 				const preview = node( 'span', 'ox-font-sample', 'Aa Bb' );
-				preview.style.fontFamily = read();
-				line.addEventListener( 'input', () => {
-					preview.style.fontFamily = read();
+				preview.style.fontFamily = window.OxilayFonts.use( read() );
+				line.addEventListener( 'change', () => {
+					preview.style.fontFamily = window.OxilayFonts.use( read() );
 				} );
 				line.append( preview );
 			}
@@ -382,6 +391,15 @@
 		}
 	}
 	function tokens() {
+		if ( current === 'font' ) {
+			panel.append(
+				node(
+					'p',
+					'ox-hint',
+					'Choose a font or enter a family from your theme. Fonts marked Google load from Google when selected.'
+				)
+			);
+		}
 		if ( current === 'color' ) {
 			panel.append(
 				field(

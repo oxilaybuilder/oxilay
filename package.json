@@ -1,15 +1,18 @@
 {
   "name": "oxilay",
-  "version": "0.21.0",
+  "version": "1.0.0",
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
-    "lint:js": "eslint assets/js/*.js examples/*/*.js && eslint --config tests/eslint.config.cjs tests/*.cjs && prettier --check tests/*.cjs",
-    "lint:css": "stylelint \"assets/css/*.css\" \"examples/*/*.css\"",
+    "lint:js": "eslint \"assets/js/*.js\" --ignore-pattern \"**/*.min.js\" examples/*/*.js && eslint --config tests/eslint.config.cjs tests/*.cjs assets/mcp/*.js && prettier --check tests/*.cjs",
+    "lint:css": "stylelint \"assets/css/*.css\" \"examples/*/*.css\" --ignore-pattern \"**/*.min.css\"",
     "lint": "npm run lint:js && npm run lint:css",
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "build:assets": "node build-assets.cjs",
+    "check:assets": "node build-assets.cjs --check"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "eslint": "9.39.5",
     "@eslint/js": "9.39.5",
     "axe-core": "4.14.0",
@@ -20,6 +23,10 @@
     "prettier": "npm:wp-prettier@3.0.3",
     "@wordpress/prettier-config": "4.54.0",
     "stylelint": "16.26.1",
-    "@wordpress/stylelint-config": "24.3.0"
+    "@wordpress/stylelint-config": "24.3.0",
+    "postcss": "8.5.35",
+    "autoprefixer": "10.7.1",
+    "cssnano": "6.1.2",
+    "terser": "5.51.4"
   }
 }

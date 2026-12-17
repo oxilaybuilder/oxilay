@@ -35,10 +35,12 @@ window.OxilayPresets = ( () => {
 		const token = family.match( /^var\(--oxilay-font-([^,)]+)/ )?.[ 1 ];
 		return (
 			[
-				token
-					? cfg.design.values[ 'font-' + token ] ||
-					  cfg.design.values.custom?.[ token ]?.value
-					: family,
+				window.OxilayFonts.label(
+					token
+						? cfg.design.values[ 'font-' + token ] ||
+								cfg.design.values.custom?.[ token ]?.value
+						: family
+				),
 				values[ 'font-size' ],
 				values[ 'font-weight' ],
 			]
@@ -300,7 +302,7 @@ window.OxilayPresets = ( () => {
 				badge,
 				bar.querySelector( '.oxilay-edit-effect' )
 			);
-			bar.append( trigger );
+			bar.insertBefore( trigger, bar.querySelector( '.oxilay-reset' ) );
 			sync();
 			return sync;
 		}

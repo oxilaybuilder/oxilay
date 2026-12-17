@@ -10,6 +10,7 @@ $oxilay_id = oxilay_preview_request()['id'] ?? oxilay_body_template();
 if ( is_singular() && have_posts() ) {
 	the_post();
 }
+$oxilay_content = oxilay_render_document( $oxilay_id, is_singular() ? get_queried_object_id() : 0 );
 ?><!doctype html>
 <html <?php language_attributes(); ?>><head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
@@ -18,7 +19,7 @@ if ( is_singular() && have_posts() ) {
 </head><body <?php body_class(); ?>>
 <?php
 wp_body_open();
-echo oxilay_render_document( $oxilay_id, is_singular() ? get_queried_object_id() : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Individually escaped by widget renderers.
+echo $oxilay_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Individually escaped by widget renderers.
 wp_footer();
 ?>
 </body></html>

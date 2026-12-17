@@ -49,9 +49,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 		page.screenshot( { path: OXILAY_SHOTS + '/' + name + '.png' } );
 	const ready = () =>
 		page
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 	const grid = page.locator( '.oxilay-layout-grid' );

@@ -45,9 +45,10 @@ assert.equal(
 	);
 	const ready = () =>
 		page
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 	let original;

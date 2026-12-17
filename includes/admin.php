@@ -59,7 +59,7 @@ add_action(
 	static function () {
 		global $post;
 		if ( $post instanceof WP_Post && 'page' === $post->post_type && oxilay_can_edit( $post->ID ) ) {
-			wp_enqueue_script( 'oxilay-open', OXILAY_URL . 'assets/js/page-button.js', array( 'wp-dom-ready', 'wp-data', 'wp-i18n' ), OXILAY_VERSION, true );
+			wp_enqueue_script( 'oxilay-open', oxilay_asset_url( 'assets/js/page-button.js' ), array( 'wp-dom-ready', 'wp-data', 'wp-i18n', 'wp-element', 'wp-plugins', 'wp-components', 'wp-edit-post' ), OXILAY_VERSION, true );
 			wp_localize_script( 'oxilay-open', 'oxilayPage', array( 'url' => oxilay_edit_url( $post->ID ) ) );
 		}
 	}
@@ -85,7 +85,8 @@ add_action(
 			},
 			'page',
 			'side',
-			'high'
+			'high',
+			array( '__back_compat_meta_box' => true )
 		);
 	}
 );
@@ -337,40 +338,36 @@ add_action(
 		if ( 'toplevel_page_oxilay' !== $hook || ! $id || ! oxilay_can_edit( $id ) ) {
 			return;
 		}
+		// The fullscreen editor has no Elementor admin toolbar. Avoid its remote font request here only.
+		add_action(
+			'admin_print_styles',
+			static function () {
+				wp_dequeue_style( 'elementor-one-admin-fonts' );
+				wp_dequeue_style( 'elementor-admin-top-bar-fonts' );
+			},
+			1
+		);
 		wp_enqueue_media( array( 'post' => $id ) );
-		wp_enqueue_style( 'oxilay-editor', OXILAY_URL . 'assets/css/editor.css', array( 'dashicons' ), OXILAY_VERSION );
+		wp_enqueue_style( 'oxilay-editor', oxilay_asset_url( 'assets/css/editor.css' ), array( 'dashicons' ), OXILAY_VERSION );
 		oxilay_enqueue_color_picker();
-		wp_enqueue_script( 'oxilay-store', OXILAY_URL . 'assets/js/store.js', array(), OXILAY_VERSION, true );
+		oxilay_enqueue_fonts( true );
+		wp_enqueue_script( 'oxilay-store', oxilay_asset_url( 'assets/js/store.js' ), array(), OXILAY_VERSION, true );
 		wp_enqueue_script( 'oxilay-icons', OXILAY_URL . 'assets/fontawesome/ui.js', array(), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-inspector', OXILAY_URL . 'assets/js/inspector.js', array( 'oxilay-sdk', 'oxilay-icons' ), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-design', OXILAY_URL . 'assets/js/design.js', array( 'oxilay-inspector', 'oxilay-color-picker' ), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-live-preview', OXILAY_URL . 'assets/js/live-preview.js', array(), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-presets', OXILAY_URL . 'assets/js/presets.js', array( 'oxilay-design' ), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-recovery', OXILAY_URL . 'assets/js/recovery.js', array( 'oxilay-inspector' ), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-editor', OXILAY_URL . 'assets/js/editor.js', array( 'oxilay-store', 'oxilay-presets', 'oxilay-live-preview', 'oxilay-recovery' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-inspector', oxilay_asset_url( 'assets/js/inspector.js' ), array( 'oxilay-sdk', 'oxilay-icons', 'oxilay-fonts' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-design', oxilay_asset_url( 'assets/js/design.js' ), array( 'oxilay-inspector', 'oxilay-color-picker' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-live-preview', oxilay_asset_url( 'assets/js/live-preview.js' ), array(), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-presets', oxilay_asset_url( 'assets/js/presets.js' ), array( 'oxilay-design' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-recovery', oxilay_asset_url( 'assets/js/recovery.js' ), array( 'oxilay-inspector' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-instant', oxilay_asset_url( 'assets/js/instant.js' ), array( 'oxilay-presets' ), OXILAY_VERSION, true );
+		oxilay_assistant_enqueue();
+		wp_enqueue_script( 'oxilay-editor', oxilay_asset_url( 'assets/js/editor.js' ), array( 'oxilay-store', 'oxilay-instant', 'oxilay-live-preview', 'oxilay-recovery' ), OXILAY_VERSION, true );
 		foreach ( oxilay_controls_manager()->all() as $control ) {
 			$control->enqueue();
 		}
 		do_action( 'oxilay/editor/enqueue', $id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Public addon hook retained for compatibility.
-		$entries  = array();
 		$location = oxilay_meta( $id, '_oxilay_location' );
-		if ( $location ) {
-			foreach ( get_posts(
-				array(
-					'post_type'   => array( 'post', 'page' ),
-					'post_status' => 'publish',
-					'numberposts' => -1,
-				)
-			) as $p ) {
-				$entries[] = array(
-					'id'    => $p->ID,
-					'label' => $p->post_title,
-					'type'  => $p->post_type,
-					'url'   => get_permalink( $p ),
-				);
-			}
-		}
-		$config = array(
+		$entries  = $location ? oxilay_condition_entries() : array();
+		$config   = array(
 			'id'                  => $id,
 			'widgets'             => oxilay_catalog(),
 			'controls'            => oxilay_controls(),
@@ -396,7 +393,7 @@ add_action(
 			'logo'                => OXILAY_URL . 'assets/oxilay-logo.svg?ver=' . OXILAY_VERSION,
 			'themeBuilder'        => current_user_can( 'edit_theme_options' ) ? admin_url( 'admin.php?page=oxilay-theme-builder' ) : '',
 			'wpEditor'            => $location ? '' : get_edit_post_link( $id, 'raw' ),
-			'canvasCss'           => OXILAY_URL . 'assets/css/canvas.css?ver=' . OXILAY_VERSION,
+			'canvasCss'           => oxilay_asset_url( 'assets/css/canvas.css' ) . '?ver=' . OXILAY_VERSION,
 			'menus'               => wp_list_pluck( wp_get_nav_menus(), 'name', 'term_id' ),
 			'canPublish'          => current_user_can( 'publish_pages' ),
 			'sessionNonce'        => wp_create_nonce( 'oxilay_editor_session' ),
@@ -421,3 +418,28 @@ add_action(
 		wp_add_inline_script( 'oxilay-design', 'window.oxilayConfig=' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 	}
 );
+
+/**
+ * Published targets for the template editor and dashboard.
+ *
+ * @return array
+ */
+function oxilay_condition_entries() {
+	$entries = array();
+	foreach ( get_posts(
+		array(
+			'post_type'   => array( 'post', 'page' ),
+			'post_status' => 'publish',
+			'numberposts' => -1,
+		)
+	) as $p ) {
+				$entries[] = array(
+					'id'    => $p->ID,
+					'label' => $p->post_title,
+					'type'  => $p->post_type,
+					'url'   => get_permalink( $p ),
+				);
+	}
+
+	return $entries;
+}

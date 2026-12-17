@@ -28,19 +28,35 @@
 		return mode === 'dark' || ( mode === 'system' && scheme.matches );
 	}
 	function syncChoices( scope ) {
-		const toggles = scope.querySelectorAll( toggleSelector );
-		if ( toggles.length ) {
-			const checked = String( isDark() );
-			for ( const toggle of toggles ) {
-				toggle.setAttribute( 'aria-checked', checked );
-			}
+		const controls = scope.querySelectorAll(
+			toggleSelector + ',' + switchSelector
+		);
+		if ( ! controls.length ) {
+			return;
 		}
-		const current = root.dataset.oxilayMode || 'default';
-		for ( const option of scope.querySelectorAll( switchSelector ) ) {
-			option.setAttribute(
-				'aria-pressed',
-				String( option.dataset.oxilayChoice === current )
+		const effective = isDark() ? 'dark' : 'light';
+		for ( const control of controls ) {
+			const choice = control.dataset.oxilayChoice;
+			const current =
+				root.dataset.oxilayMode ||
+				( control.parentElement.querySelector(
+					'[data-oxilay-choice="default"]'
+				)
+					? 'default'
+					: effective );
+			const selected = choice ? current === choice : effective === 'dark';
+			control.setAttribute(
+				choice ? 'aria-pressed' : 'aria-checked',
+				String( selected )
 			);
+			for ( const part of control.querySelectorAll( '[data-part]' ) ) {
+				part.toggleAttribute(
+					'data-oxilay-on',
+					part.dataset.mode
+						? part.dataset.mode === effective
+						: selected
+				);
+			}
 		}
 	}
 	function setMode( mode ) {
@@ -50,6 +66,9 @@
 			delete root.dataset.oxilayMode;
 		}
 	}
+	document.addEventListener( 'oxilay-palette-preview', () =>
+		syncChoices( document )
+	);
 	scheme.addEventListener( 'change', () => syncChoices( document ) );
 	new MutationObserver( () => syncChoices( document ) ).observe( root, {
 		attributeFilter: [ 'data-oxilay-mode' ],

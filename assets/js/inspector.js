@@ -196,12 +196,22 @@ window.OxilayUI = ( () => {
 						? input.valueAsNumber
 						: input.value
 				);
+			if ( field.live && kind !== 'url' ) {
+				input.oninput = ( e ) => {
+					if ( ! e.isComposing && input.validity.valid ) {
+						input.onchange();
+					}
+				};
+			}
 			return input;
 		} );
 	}
-	register( 'select', ( { field, value, onChange, attrs } ) =>
-		select( field.options, value, onChange, attrs )
-	);
+	register( 'select', ( { field, value, onChange, attrs } ) => {
+		const control = select( field.options, value, onChange, attrs );
+		return field.property === 'font-family'
+			? window.OxilayFonts.enhance( control, value )
+			: control;
+	} );
 	const sets = new Map();
 	const styles = {
 		solid: 'Solid',
@@ -372,18 +382,26 @@ window.OxilayUI = ( () => {
 					'Could not load icons. Close and reopen the library to retry.';
 			} );
 	}
-	register( 'icon', ( { value, onChange } ) => {
+	register( 'icon', ( { value, onChange, field } ) => {
+		const fallback = field.resetToDefault ? field.default : '';
+		const controlName = fallback ? field.label.toLowerCase() : 'icon';
+		const resetLabel = ( fallback ? 'Reset ' : 'Clear ' ) + controlName;
+		value = value || fallback;
 		const preview = el( 'span', {
 			class: 'oxilay-icon-preview',
 		} );
 		const open = button( preview, () => iconLibrary( value, apply ), {
 			class: 'oxilay-icon-open',
-			'aria-label': 'Choose icon',
+			'aria-label': 'Choose ' + controlName,
 		} );
-		const clear = button( icon( 'xmark' ), () => apply( '' ), {
-			'aria-label': 'Clear icon',
-			title: 'Clear icon',
-		} );
+		const clear = button(
+			icon( fallback ? 'undo' : 'xmark' ),
+			() => apply( fallback ),
+			{
+				'aria-label': resetLabel,
+				title: resetLabel,
+			}
+		);
 		function apply( next ) {
 			value = next;
 			refresh();
@@ -391,22 +409,29 @@ window.OxilayUI = ( () => {
 		}
 		function refresh() {
 			const id = value;
-			clear.hidden = ! id;
+			clear.hidden = ! id || id === fallback;
+			const description = id?.startsWith( 'fa:' )
+				? id.split( ':' )[ 2 ]
+				: id;
+			open.title = description
+				? 'Current icon · ' + description
+				: 'Choose icon';
+			open.setAttribute( 'aria-description', open.title );
 			if ( ! id?.startsWith( 'fa:' ) ) {
 				preview.replaceChildren(
-					id || icon( 'plus' ),
-					el( 'small', {}, id ? 'Replace icon' : 'Choose icon' )
+					el( 'span', { 'aria-hidden': true }, id || icon( 'plus' ) ),
+					el( 'small', {}, 'Choose icon' )
 				);
 				return;
 			}
 			const [ , style, name ] = id.split( ':' );
-			preview.replaceChildren( name );
+			preview.replaceChildren( 'Choose icon' );
 			loadIcons( style )
 				.then( ( data ) => {
 					if ( id === value && data[ name ] ) {
 						preview.replaceChildren(
 							icon( name, data[ name ] ),
-							el( 'small', {}, name )
+							el( 'small', {}, 'Choose icon' )
 						);
 					}
 				} )
@@ -678,6 +703,7 @@ window.OxilayUI = ( () => {
 			if ( remember ) {
 				openItems.set( remember, index );
 			}
+			value = items;
 			onChange( items );
 		}
 		const list = el( 'div', {
@@ -734,7 +760,9 @@ window.OxilayUI = ( () => {
 					el(
 						'span',
 						{},
-						item.title || item.caption || 'Item ' + ( i + 1 )
+						item.title ||
+							item.caption ||
+							( field.itemName || 'Item' ) + ' ' + ( i + 1 )
 					)
 				)
 			);
@@ -760,11 +788,26 @@ window.OxilayUI = ( () => {
 							f.label || k,
 							contentField(
 								k,
-								f,
+								{
+									...f,
+									live: [ 'text', 'textarea' ].includes(
+										f.kind
+									),
+								},
 								item[ k ],
 								( v ) => {
+									// A trailing change after live input must retain item identities for sorting.
+									if ( value[ i ][ k ] === v ) {
+										return;
+									}
 									const items = structuredClone( value );
 									items[ i ][ k ] = v;
+									if ( k === 'title' || k === 'caption' ) {
+										row.querySelector(
+											'summary span'
+										).textContent =
+											v || field.itemName || 'Item';
+									}
 									change( items, i );
 								},
 								config
@@ -797,7 +840,7 @@ window.OxilayUI = ( () => {
 							[
 								...value.slice( 0, i + 1 ),
 								{
-									...structuredClone( item ),
+									...structuredClone( value[ i ] ),
 									...( field.isTabs ? { oxCopyTab: i } : {} ),
 								},
 								...value.slice( i + 1 ),
@@ -813,7 +856,7 @@ window.OxilayUI = ( () => {
 			list.append( row );
 		} );
 		list.append(
-			button( 'Add item', () =>
+			button( 'Add ' + ( field.itemName || 'item' ).toLowerCase(), () =>
 				change( [ ...value, defaults( field.options ) ], value.length )
 			)
 		);
@@ -836,7 +879,7 @@ window.OxilayUI = ( () => {
 			);
 		};
 		edit.ondrop = ( e ) => e.preventDefault();
-		edit.onblur = () => {
+		edit.oninput = edit.onblur = () => {
 			if ( edit.innerHTML !== value ) {
 				value = edit.innerHTML;
 				change( value );
@@ -985,7 +1028,9 @@ window.OxilayUI = ( () => {
 				input.oninput = () => input.setCustomValidity( '' );
 			}
 			input.setAttribute( 'aria-label', attrs[ 'aria-label' ] );
-			return input;
+			return key === 'font-family'
+				? window.OxilayFonts.enhance( input, value )
+				: input;
 		}
 	);
 	function styleField( key, value, change ) {

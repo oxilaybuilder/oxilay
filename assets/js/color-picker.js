@@ -143,6 +143,7 @@ window.OxilayColor = ( () => {
 			sat = clamp( ( e.clientX - rect.left ) / rect.width );
 			bright = clamp( 1 - ( e.clientY - rect.top ) / rect.height );
 			writeMap();
+			apply( false, false );
 		}
 		area.onpointerdown = ( e ) => {
 			if ( ! e.isPrimary || e.button !== 0 ) {
@@ -184,6 +185,7 @@ window.OxilayColor = ( () => {
 		hue.oninput = () => {
 			angle = hue.valueAsNumber;
 			writeMap();
+			apply( false, false );
 		};
 		hue.onchange = () => apply( false );
 		const code = el( 'input', {
@@ -308,11 +310,9 @@ window.OxilayColor = ( () => {
 		track.oninput = () => {
 			alpha = Math.round( ( Number( track.value ) * 255 ) / 100 );
 			sync();
-		};
-		track.onchange = () => {
-			track.oninput();
 			apply( false, false );
 		};
+		track.onchange = track.oninput;
 		percent.onchange = () => {
 			if ( percent.value === '' || ! percent.reportValidity() ) {
 				sync();

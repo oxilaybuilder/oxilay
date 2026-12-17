@@ -53,9 +53,10 @@ const origin = new URL( OXILAY_EDITOR_URL ).origin;
 			'Use an empty test page.'
 		);
 		await editor
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 		await button( 'Show all elements' ).click();

@@ -50,9 +50,13 @@ assert.equal(
 			.locator( '#oxilay-root [data-widget=heading]' )
 			.first();
 		const title = widget.locator( '[data-part=title]' );
-		await text(
-			process.env.OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM'
-		).waitFor();
+		await page
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( process.env.OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
+			)
+			.waitFor();
 		await frame.locator( '#oxilay-root' ).waitFor( { state: 'attached' } );
 		assert.equal(
 			await frame.locator( '#oxilay-root [data-widget]' ).count(),

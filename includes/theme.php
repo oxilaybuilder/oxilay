@@ -8,6 +8,42 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * WP Super Cache cannot infer which public URLs depend on an internal template.
+ * Refresh this site's page cache only when shared output actually changes.
+ */
+function oxilay_clear_site_cache() {
+	if ( defined( 'WPSC_VERSION_ID' ) && function_exists( 'wp_cache_clear_cache' ) ) {
+		wp_cache_clear_cache( is_multisite() ? get_current_blog_id() : 0 );
+	}
+}
+
+/** Site Settings can affect every published layout. */
+add_action( 'add_option_oxilay_design', 'oxilay_clear_site_cache', 10, 0 );
+add_action( 'update_option_oxilay_design', 'oxilay_clear_site_cache', 10, 0 );
+add_action( 'delete_option_oxilay_design', 'oxilay_clear_site_cache', 10, 0 );
+
+add_action(
+	'transition_post_status',
+	static function ( $new_status, $old_status, $post ) {
+		if ( 'publish' === $old_status && 'publish' !== $new_status && in_array( $post->post_type, OXILAY_TEMPLATE_TYPES, true ) ) {
+			oxilay_clear_site_cache();
+		}
+	},
+	10,
+	3
+);
+add_action(
+	'deleted_post',
+	static function ( $id, $post ) {
+		if ( 'publish' === $post->post_status && in_array( $post->post_type, OXILAY_TEMPLATE_TYPES, true ) ) {
+			oxilay_clear_site_cache();
+		}
+	},
+	10,
+	2
+);
+
+/**
  * List supported template locations.
  *
  * @return array
@@ -227,6 +263,22 @@ function oxilay_body_template() {
 	}
 	return is_singular( 'post' ) ? oxilay_match( 'single' ) : 0;
 }
+/**
+ * Resolve a theme part before wp_head() so interactive blocks register their imports.
+ * Classic themes use get_header() and get_footer() at their usual positions.
+ *
+ * @param string $location Header or footer.
+ * @return string
+ */
+function oxilay_shell_part( $location ) {
+	$html = oxilay_location_html( $location );
+	if ( $html || ! wp_is_block_theme() ) {
+		return $html;
+	}
+	$part = get_block_template( get_stylesheet() . '//' . $location, 'wp_template_part' );
+	return empty( $part->content ) ? '' : do_blocks( $part->content );
+}
+
 /**
  * Render a header or footer if a published template matches.
  *

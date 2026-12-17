@@ -78,9 +78,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 	try {
 		await page.goto( OXILAY_EDITOR_URL );
 		await page
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 		assert.equal(

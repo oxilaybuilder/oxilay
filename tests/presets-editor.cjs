@@ -54,9 +54,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 	const close = () => page.keyboard.press( 'Escape' );
 	const ready = () =>
 		page
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 	async function check( el, key, expected ) {
@@ -112,7 +113,10 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 		await btn( 'Manage global typography' ).click();
 		await btn( 'Add typography' ).click();
 		await set( 'Style name', 'Editorial Display' );
-		await field( 'Font family' ).selectOption( 'Georgia' );
+		await field( 'Font family' ).fill( 'Georgia' );
+		await page
+			.getByRole( 'option', { name: 'Georgia System', exact: true } )
+			.click();
 		await field( 'Font weight' ).selectOption( '700' );
 		await set( 'Font size', '56' );
 		await set( 'Letter spacing', '1.5' );

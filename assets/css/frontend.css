@@ -255,56 +255,154 @@
 	letter-spacing: -0.035em;
 }
 
-.oxilay-element[data-widget="color-mode"] [role="group"] {
+/* Keep both controls independent of theme button defaults. */
+.oxilay-element :where([data-oxilay-toggle], [data-oxilay-choice]) {
+	margin: 0;
+	text-transform: none;
+	letter-spacing: inherit;
+	box-shadow: none;
+}
+
+.oxilay-element[data-widget="color-mode"] [data-part="group"] {
 	display: inline-flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.25em;
-	padding: 0.25em;
-	border: 1px solid currentcolor;
-	border-radius: 0.85em;
+	align-items: stretch;
+	max-width: 100%;
+	padding: 4px;
+	gap: 3px;
+	border-radius: 14px;
+	border: 1px solid var(--oxilay-rule);
+	background: var(--oxilay-tint);
+	vertical-align: middle;
 }
 
-.oxilay-element[data-widget="color-mode"] [data-part="option"] {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5em;
-	min-height: 36px;
-	font: inherit;
-	font-size: 0.875em;
-	line-height: 1.4;
-	color: inherit;
-	background: transparent;
-	border: 0;
-	border-radius: 0.65em;
-	padding: 0.5em 0.8em;
-}
-
-/* Single-button visitor control. The track reflects the effective site mode. */
+.oxilay-element[data-widget="color-mode"] [data-part="option"],
 .oxilay-element[data-widget="mode-toggle"] [data-oxilay-toggle] {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.65em;
+	justify-content: center;
+	max-width: 100%;
 	min-height: 40px;
-	padding: 0.35em 0.55em;
-	background: transparent;
-	color: inherit;
+	min-width: 40px;
+	gap: 0.55em;
 	font: inherit;
+	font-size: 0.9375em;
+	font-weight: 500;
 	line-height: 1.35;
+	color: inherit;
+	background: transparent;
 	border: 0;
-	border-radius: 0.6em;
+	border-radius: 10px;
+	padding: 0.55em 0.85em;
+	vertical-align: middle;
+	transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.oxilay-element[data-widget="color-mode"] [data-part="option"] {
+	flex: 1 1 auto;
+}
+
+.oxilay-element[data-widget="mode-toggle"] [data-oxilay-toggle] {
+	padding: 0.35em;
+	gap: 0.7em;
+}
+
+.oxilay-element[data-widget="color-mode"] [data-oxilay-choice]:where([title]) {
+	padding-inline: 0.55em;
+}
+
+.oxilay-element[data-widget] :is([data-oxilay-toggle], [data-oxilay-choice]):where(:hover) {
+	background-color: var(--oxilay-tint);
+}
+
+.oxilay-element[data-widget="color-mode"] [data-oxilay-choice]:where([aria-pressed="true"]),
+.oxilay-element[data-widget="mode-toggle"] [data-oxilay-toggle]:where([data-oxilay-toggle="single"][aria-checked="true"]) {
+	background: #222831;
+	color: #fff;
+	box-shadow: 0 1px 3px #0002, inset 0 0 0 1px #ffffff70;
 }
 
 .oxilay-element[data-widget="mode-toggle"] [data-part="track"] {
 	display: inline-grid;
-	grid-template-columns: repeat(2, 1.65em);
-	padding: 0.16em;
-	position: relative;
-	border: 1px solid currentcolor;
-	border-radius: 2em;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-rows: 1fr;
+	width: 3.85em;
+	min-height: 2.15em;
+	padding: 0.2em;
+	border: 1px solid var(--oxilay-rule);
+	border-radius: 999px;
+	background: color-mix(in srgb, currentcolor 14%, transparent);
 	isolation: isolate;
 	flex: none;
+	transition: background-color 200ms ease;
+}
+
+.oxilay-element [data-oxilay-toggle]:where([aria-checked="true"]) [data-part="track"] {
+	background-color: #334155;
+	color: #f1f5f9;
+}
+
+.oxilay-element [data-oxilay-toggle] [data-part="thumb"] {
+	grid-area: 1 / 1;
+	background: #fff;
+	border-radius: 999px;
+	box-shadow: 0 1px 4px #0003;
+	transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.oxilay-element [aria-checked="true"] [data-part="thumb"] {
+	translate: 100% 0;
+}
+
+.oxilay-element [aria-checked="true"]:dir(rtl) [data-part="thumb"] {
+	translate: -100% 0;
+}
+
+.oxilay-element [data-part="track"] [data-mode] {
+	grid-area: 1 / 1;
+	z-index: 1;
+	font-size: 0.9em;
+	transition: color 160ms ease;
+}
+
+.oxilay-element [data-part="track"] [data-mode="dark"] {
+	grid-column: 2;
+}
+
+.oxilay-element [data-part="track"] [data-oxilay-on] {
+	color: #18212e;
+}
+
+.oxilay-element [data-oxilay-toggle="single"][aria-checked="false"] [data-mode="dark"],
+.oxilay-element [data-oxilay-toggle="single"][aria-checked="true"] [data-mode="light"] {
+	display: none;
+}
+
+.oxilay-element[data-widget="mode-toggle"] [data-oxilay-toggle="single"] {
+	border: 1px solid var(--oxilay-rule);
+	border-radius: 999px;
+	padding-inline: 0.7em;
+}
+
+.oxilay-element :is([data-oxilay-toggle], [data-oxilay-choice]):focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.oxilay-element :is([data-oxilay-toggle], [data-oxilay-choice], [data-oxilay-toggle] *) {
+		transition: none !important;
+	}
+}
+
+@media (forced-colors: active) {
+
+	.oxilay-element [data-oxilay-choice][aria-pressed="true"],
+	.oxilay-element [data-oxilay-toggle] [data-part="thumb"] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
 }
 
 .oxilay-element [data-part="icon"] {
@@ -335,12 +433,6 @@
 	border-radius: 50%;
 }
 
-.oxilay-element[data-widget="mode-toggle"] [data-part="icon"] {
-	display: grid;
-	place-items: center;
-	height: 1.65em;
-}
-
 .oxilay-lightbox p {
 	text-align: center;
 	margin: 0.65em 0;
@@ -348,60 +440,6 @@
 
 .oxilay-element [data-part="body"] > p:first-child {
 	margin: 0;
-}
-
-.oxilay-element[data-widget="mode-toggle"] [data-part="track"]::before {
-	content: "";
-	position: absolute;
-	inset: 0.16em auto auto 0.16em;
-	width: 1.65em;
-	height: 1.65em;
-	background: currentcolor;
-	opacity: 0.2;
-	border-radius: 50%;
-	transition: transform 0.18s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-	.oxilay-element[data-widget="mode-toggle"] [data-part="track"]::before {
-		transition: none;
-	}
-}
-
-.oxilay-element[data-widget="color-mode"] [data-part="option"]:hover {
-	box-shadow: inset 0 0 0 1px currentcolor;
-}
-
-.oxilay-element[data-widget="color-mode"]
-	[data-part="option"][aria-pressed="true"] {
-	box-shadow: inset 0 0 0 2px currentcolor;
-	font-weight: 600;
-}
-
-.oxilay-element[data-widget="color-mode"] [data-part="option"]:focus-visible {
-	outline: 2px solid currentcolor;
-	outline-offset: 2px;
-}
-
-.oxilay-element[data-widget="mode-toggle"] [data-oxilay-toggle]:focus-visible {
-	outline: 2px solid currentcolor;
-	outline-offset: 2px;
-}
-
-.oxilay-element[data-widget="mode-toggle"]
-	[aria-checked="true"]
-	[data-part="track"]::before {
-	transform: translateX(100%);
-}
-
-.oxilay-element[data-widget="mode-toggle"]
-	[aria-checked="false"]
-	[data-part="icon"]:last-child,
-.oxilay-element[data-widget="mode-toggle"]
-	[aria-checked="true"]
-	[data-part="icon"]:first-child {
-	opacity: 0.5;
 }
 
 /* Keep widget defaults below generated per-document styles. */

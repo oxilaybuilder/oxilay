@@ -40,8 +40,9 @@ function oxilay_front_assets() {
 	if ( oxilay_preview_request() ) {
 		wp_enqueue_script( 'oxilay-swiper' );
 	}
-	wp_enqueue_style( 'oxilay-front', OXILAY_URL . 'assets/css/frontend.css', array(), OXILAY_VERSION );
-	wp_enqueue_script( 'oxilay-front', OXILAY_URL . 'assets/js/frontend.js', array( 'oxilay-sdk' ), OXILAY_VERSION, true );
+	oxilay_enqueue_fonts();
+	wp_enqueue_style( 'oxilay-front', oxilay_asset_url( 'assets/css/frontend.css' ), array(), OXILAY_VERSION );
+	wp_enqueue_script( 'oxilay-front', oxilay_asset_url( 'assets/js/frontend.js' ), array( 'oxilay-sdk' ), OXILAY_VERSION, true );
 	$design = oxilay_preview_request()['design'] ?? oxilay_design_values();
 	wp_add_inline_style( 'oxilay-front', oxilay_design_css( $design ) );
 	// Apply a visitor's explicit choice before first paint. A private preview

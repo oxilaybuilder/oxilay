@@ -1,0 +1,437 @@
+#ox-mcp [hidden] {
+	display: none;
+}
+
+#ox-mcp .om-title,
+#ox-mcp .om-copy,
+#ox-mcp .om-clients,
+#ox-mcp .om-links {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+#ox-mcp .om-title {
+	justify-content: space-between;
+	margin-bottom: 40px;
+	flex-wrap: wrap;
+}
+
+#ox-mcp .om-title p {
+	margin-top: 12px;
+	font-size: 16px;
+}
+
+#om-state {
+	font: 13px var(--ox-mono);
+	color: var(--ox-dim);
+	white-space: nowrap;
+}
+
+#om-state::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	border: 1.5px solid currentcolor;
+	margin-inline-end: 9px;
+}
+
+#om-state[data-active="yes"] {
+	color: var(--ox-ok);
+}
+
+#om-state[data-active="yes"]::before {
+	background: currentcolor;
+}
+
+#ox-mcp .om-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr);
+	column-gap: clamp(40px, 5cqi, 80px);
+}
+
+#ox-mcp .om-grid > div {
+	min-width: 0;
+}
+
+#ox-mcp section {
+	border-top: 1px solid var(--ox-text);
+	padding: 22px 0 36px;
+}
+
+#ox-mcp h2 {
+	margin-bottom: 20px;
+	font-size: 21px;
+}
+
+#ox-mcp h2 span {
+	font: 500 14px var(--ox-mono);
+	margin-inline-end: 14px;
+	color: var(--ox-link);
+	vertical-align: 2px;
+}
+
+#ox-mcp .om-fields {
+	display: grid;
+	grid-template-columns: 2fr 1fr;
+	gap: 20px;
+}
+
+#ox-mcp label {
+	font-weight: 500;
+	display: block;
+	min-width: 0;
+}
+
+#ox-mcp :is(input, select, textarea) {
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	height: 44px;
+	border: 1px solid var(--ox-control);
+	border-radius: 3px;
+	background-color: var(--ox-paper);
+	color: var(--ox-text);
+	padding-inline-start: 12px;
+}
+
+#ox-mcp select {
+	margin-top: 8px;
+	appearance: auto;
+	background-image: none;
+}
+
+#ox-mcp input {
+	font: 13px var(--ox-mono);
+	background: var(--ox-fill);
+}
+
+#ox-mcp .om-copy {
+	margin: 8px 0 16px;
+}
+
+#ox-mcp .om-copy button {
+	flex: none;
+}
+
+#ox-mcp #om-create > p {
+	margin: 4px 0 20px;
+}
+
+#ox-mcp #om-access p {
+	margin-top: 12px;
+	color: var(--ox-text);
+}
+
+#ox-mcp #om-result:not(:empty) {
+	margin-top: 12px;
+	color: var(--ox-text);
+}
+
+#ox-mcp .om-clients {
+	gap: 0 clamp(14px, 2cqi, 28px);
+	flex-wrap: wrap;
+	border-bottom: 1px solid var(--ox-line);
+	margin-bottom: 14px;
+}
+
+#ox-mcp :is(.om-clients button, .om-link) {
+	background: transparent;
+	border: none;
+	color: var(--ox-dim);
+	padding: 10px 0;
+	font-weight: 500;
+}
+
+#ox-mcp .om-clients button {
+	border-bottom: 2px solid transparent;
+}
+
+#ox-mcp .om-clients button[aria-pressed="true"] {
+	border-color: var(--ox-brand);
+	color: var(--ox-text);
+}
+
+#ox-mcp .om-link {
+	color: var(--ox-link);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+#ox-mcp #om-config {
+	font: 13px/1.65 var(--ox-mono);
+	background: var(--ox-fill);
+	padding: 14px 16px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 290px;
+	overflow: auto;
+}
+
+#ox-mcp details {
+	border-bottom: 1px solid var(--ox-line);
+}
+
+#ox-mcp summary {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	font-size: 16px;
+	cursor: pointer;
+	padding: 16px 0;
+	font-weight: 500;
+	list-style: none;
+}
+
+#ox-mcp summary::-webkit-details-marker {
+	display: none;
+}
+
+#ox-mcp summary::after {
+	content: "+";
+	font: 20px var(--ox-mono);
+	color: var(--ox-link);
+}
+
+#ox-mcp details[open] summary::after {
+	content: "−";
+}
+
+#ox-mcp details[open] {
+	padding-bottom: 10px;
+}
+
+#ox-mcp .om-links {
+	gap: 20px;
+	margin: 18px 0;
+	flex-wrap: wrap;
+}
+
+#ox-mcp #om-secret .ox-btn {
+	margin-inline-end: 8px;
+}
+
+#ox-mcp #om-secret p {
+	margin-bottom: 16px;
+}
+
+#ox-mcp #om-revoke {
+	display: block;
+	margin-top: 10px;
+}
+
+#ox-mcp #om-revoke[hidden] {
+	display: none;
+}
+
+@container (max-width: 760px) {
+
+	#ox-mcp .om-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#ox-mcp .om-title {
+		margin-bottom: 24px;
+	}
+}
+
+@container (max-width: 440px) {
+
+	#ox-mcp .om-fields {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
+	}
+
+	#ox-mcp .om-copy button {
+		padding: 8px 12px;
+	}
+}
+
+#om-confirm {
+	width: min(380px, 80vw);
+	padding: 26px;
+	background: var(--ox-paper);
+	color: inherit;
+	border: 1px solid var(--ox-line);
+}
+
+#om-confirm::backdrop {
+	background: rgba(0, 0, 0, 0.52);
+}
+
+#om-confirm .om-links {
+	justify-content: flex-end;
+	margin-top: 22px;
+}
+
+#ox-mcp .om-recent {
+	display: flex;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 12px 0;
+	border-top: 1px solid var(--ox-line);
+	overflow-wrap: anywhere;
+}
+
+#ox-mcp .om-recent span:last-child {
+	flex-shrink: 0;
+}
+
+#ox-mcp .om-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px 18px;
+	margin: 16px 0;
+}
+
+#ox-mcp .om-actions:empty {
+	display: none;
+}
+
+#ox-mcp .om-actions [hidden],
+#ox-mcp #om-local [hidden] {
+	display: none;
+}
+
+#ox-mcp #om-path {
+	display: block;
+	font: 13px/1.6 var(--ox-mono);
+	background: var(--ox-fill);
+	color: var(--ox-text);
+	overflow-wrap: anywhere;
+	padding: 10px;
+}
+
+#ox-mcp #om-panel {
+	padding-block: 6px 14px;
+}
+
+#ox-mcp #om-ready,
+#ox-mcp #om-response:not(:empty) {
+	color: var(--ox-text);
+	border-inline-start: 2px solid var(--ox-brand);
+	padding-inline-start: 12px;
+}
+
+#ox-mcp #om-local {
+	width: min(510px, 92vw);
+	box-sizing: border-box;
+	padding: 26px;
+	border: 1px solid var(--ox-line);
+	background: var(--ox-paper);
+	color: var(--ox-text);
+}
+
+#om-local::backdrop {
+	background: rgba(0, 0, 0, 0.52);
+}
+
+#ox-mcp #om-local .om-actions {
+	justify-content: flex-end;
+}
+
+#ox-mcp #om-local p {
+	margin: 12px 0;
+}
+
+#ox-mcp #om-provided {
+	margin-top: 8px;
+}
+
+#ox-mcp #om-error:not(:empty) {
+	color: var(--ox-link);
+	font-weight: 600;
+}
+
+#ox-mcp #om-verify {
+	margin-top: 16px;
+}
+
+#ox-mcp #om-ping {
+	margin: 0;
+	font: 13px/1.6 var(--ox-mono);
+	overflow-wrap: anywhere;
+	background: var(--ox-fill);
+	padding: 10px 14px;
+}
+
+#ox-mcp #om-new-file {
+	margin-inline-end: auto;
+}
+
+@container (max-width: 490px) {
+
+	#ox-mcp #om-verify .om-copy {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
+
+#ox-mcp #om-api {
+	margin: 20px 0;
+}
+
+#ox-mcp #om-api .om-clients {
+	margin-bottom: 20px;
+}
+
+#ox-mcp .om-api-caption {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 16px;
+}
+
+#ox-mcp #om-api-options {
+	margin: 16px 0;
+}
+
+#ox-mcp #om-model {
+	margin-top: 6px;
+	padding-inline-end: 32px;
+	text-overflow: ellipsis;
+}
+
+#ox-mcp #om-provider[data-success="yes"] {
+	color: var(--ox-ok);
+}
+
+#ox-mcp #om-provider:empty {
+	display: none;
+}
+
+#ox-mcp #om-chat {
+	scroll-margin-top: 60px;
+}
+
+#ox-mcp #om-api .om-actions {
+	margin-top: 18px;
+}
+
+#ox-mcp #om-api input {
+	margin-top: 6px;
+}
+
+#ox-mcp #om-setup {
+	scroll-margin-top: 60px;
+}
+
+#ox-mcp .om-jump {
+	display: none;
+}
+
+@container (max-width: 760px) {
+
+	#ox-mcp .om-jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		margin: 16px 0 6px;
+	}
+}

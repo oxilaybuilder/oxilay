@@ -244,24 +244,57 @@ function oxilay_builtin_widgets() {
 		array( 'icon' )
 	);
 	$add( 'site-logo', 'Site Logo', array(), array( 'image' ) );
+	$mode_icons = static function ( $condition, $include_default = false ) use ( $field ) {
+		$icons = array();
+		foreach ( array(
+			'light'   => 'sun',
+			'dark'    => 'moon',
+			'default' => 'circle-half-stroke',
+		) as $key => $name ) {
+			if ( 'default' === $key ) {
+				if ( ! $include_default ) {
+					continue;
+				}
+				$condition['showDefault'] = true;
+			}
+			$icons[ $key . 'Icon' ] = $field( 'icon', 'fa:solid:' . $name ) + array(
+				'label'          => 'default' === $key ? 'Site default icon' : ucfirst( $key ) . ' icon',
+				'condition'      => $condition,
+				'group'          => 'mode-icons',
+				'resetToDefault' => true,
+				'groupLabel'     => 'Mode icons',
+			);
+		}
+		return $icons;
+	};
 	$add(
 		'mode-toggle',
 		'Light/Dark Button',
 		array(
-			'label'     => $field( 'text', 'Dark mode' ),
-			'showLabel' => $field( 'switcher', true ) + array( 'label' => 'Show label' ),
-		),
-		array( 'button', 'track', 'icon' )
+			'appearance'    => $field( 'select', 'Icon switch', array( 'Icon switch', 'Plain switch', 'Single icon' ) ),
+			'showLabel'     => $field( 'switcher', true ) + array( 'label' => 'Show label' ),
+			'label'         => $field( 'text', 'Dark mode' ) + array( 'label' => 'Label' ),
+			'labelPosition' => $field( 'select', 'After', array( 'Before', 'After' ) ) + array(
+				'label'     => 'Label position',
+				'condition' => array( 'showLabel' => true ),
+			),
+		) + $mode_icons( array( 'appearance!' => 'Plain switch' ) ),
+		array( 'button', 'track', 'thumb', 'icon', 'label' )
 	);
 	$add(
 		'color-mode',
 		'Color Mode Switch',
 		array(
-			'light'   => $field( 'text', 'Light' ),
-			'dark'    => $field( 'text', 'Dark' ),
-			'default' => $field( 'text', 'Site default' ),
-		),
-		array( 'option', 'icon' )
+			'appearance'  => $field( 'select', 'Icons and text', array( 'Icons and text', 'Icons only', 'Text only' ) ),
+			'showDefault' => $field( 'switcher', true ) + array( 'label' => 'Include site default' ),
+			'light'       => $field( 'text', 'Light' ) + array( 'label' => 'Light label' ),
+			'dark'        => $field( 'text', 'Dark' ) + array( 'label' => 'Dark label' ),
+			'default'     => $field( 'text', 'Site default' ) + array(
+				'label'     => 'Site default label',
+				'condition' => array( 'showDefault' => true ),
+			),
+		) + $mode_icons( array( 'appearance!' => 'Text only' ), true ),
+		array( 'option', 'group', 'icon', 'label' )
 	);
 	$add( 'site-title', 'Site Title', array(), array( 'title' ) );
 	$add( 'navigation', 'Navigation Menu', array( 'menu' => $field( 'menu', 0 ) ), array( 'menu' ) );
@@ -572,6 +605,8 @@ function oxilay_controls() {
 			'opacity'                   => 'number',
 			'object-fit'                => 'cover|contain|fill|none|scale-down',
 			'text-decoration'           => 'none|underline|line-through',
+			'border-top-style'          => 'solid|dashed|dotted|double|none',
+			'border-top-width'          => 'length',
 			'border-style'              => 'none|solid|dashed|dotted|double',
 			'border-width'              => 'edges',
 			'border-color'              => 'color',

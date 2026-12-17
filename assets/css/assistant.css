@@ -1,0 +1,541 @@
+#oxa {
+	--oa-ink: #151719;
+	--oa-sub: #555e69;
+	--oa-line: #d8dbe0;
+	--oa-soft: #f4f5f7;
+	--oa-paper: #fff;
+	--oa-link: #b4340c;
+	position: fixed;
+	inset-inline-end: 24px;
+	--oa-top: 108px;
+	top: var(--oa-top);
+	z-index: 100010;
+	color: var(--oa-ink);
+	font:
+		400 14px/1.52 "Oxilay Plex",
+		system-ui,
+		sans-serif;
+}
+
+body:has(#oxilay-editor) #oxa {
+	--oa-top: 62px;
+}
+
+body:has(:is(#oxilay-admin, #oxilay-editor)[data-theme="dark"]) #oxa {
+	--oa-ink: #f5f4ef;
+	--oa-sub: #b7bec9;
+	--oa-line: #43464e;
+	--oa-soft: #2c3036;
+	--oa-paper: #1d2024;
+	--oa-link: #ff9167;
+	color-scheme: dark;
+}
+
+#oxa *,
+#oxa *::before,
+#oxa *::after {
+	box-sizing: border-box;
+}
+
+#oxa button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 8px 11px;
+	margin: 0;
+	line-height: 1.4;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 5px;
+	min-height: 36px;
+}
+
+#oxa button.icon-only {
+	padding: 6px;
+	width: 36px;
+	color: var(--oa-sub);
+}
+
+#oxa a {
+	color: var(--oa-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+#oxa :is(button, a, input, textarea, select):focus-visible {
+	outline: 2px solid var(--oa-link);
+	outline-offset: 2px;
+}
+
+#oxa .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+#oxa .oxa-primary {
+	background: #c63b10;
+	color: #fff;
+	font-weight: 600;
+}
+
+#oxilay-admin #oxa-toggle,
+#oxilay-editor #oxa-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	gap: 6px;
+	border: 1px solid currentcolor;
+	border-radius: 4px;
+	background: transparent;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1;
+	padding: 0 10px;
+	height: 34px;
+	color: inherit;
+	cursor: pointer;
+}
+
+:is(#oxilay-admin, #oxilay-editor) #oxa-toggle:is(:hover, [aria-expanded="true"]) {
+	background: #bd370e;
+	border-color: #bd370e;
+	color: #fff;
+}
+
+#oxa-toggle .dashicons {
+	font-size: 17px;
+	width: 17px;
+	height: 17px;
+}
+
+@media (max-width: 1330px) {
+
+	#oxilay-admin #oxa-toggle,
+	#oxilay-editor #oxa-toggle {
+		width: 32px;
+		padding: 0;
+		border: 0;
+	}
+
+	#oxa-toggle span:last-child {
+		display: none;
+	}
+}
+
+#oxa .oxa-primary:hover:not(:disabled) {
+	background: #a7320e;
+}
+
+#oxa-panel {
+	display: flex;
+	flex-direction: column;
+	width: min(396px, calc(100vw - 36px));
+	height: min(604px, calc(100dvh - var(--oa-top) - 16px));
+	background: var(--oa-paper);
+	border: 1px solid var(--oa-line);
+	border-radius: 14px;
+	overflow: hidden;
+	box-shadow:
+		0 14px 54px #0003,
+		0 2px 6px #0001;
+}
+
+#oxa header {
+	display: flex;
+	align-items: center;
+	padding: 14px 14px 14px 20px;
+	border-bottom: 1px solid var(--oa-line);
+}
+
+#oxa header div {
+	margin-inline-end: auto;
+}
+
+#oxa header strong {
+	font-size: 18px;
+	display: block;
+	line-height: 1.3;
+}
+
+#oxa header a {
+	font-size: 12px;
+	color: var(--oa-sub);
+	text-decoration: none;
+}
+
+#oxa .oxa-thread {
+	overflow: auto;
+	overscroll-behavior: contain;
+	flex: 1;
+	padding: 20px;
+	min-height: 0;
+	overflow-wrap: anywhere;
+}
+
+#oxa .oxa-intro button {
+	width: 100%;
+	justify-content: flex-start;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--oa-line);
+	border-radius: 0;
+	gap: 10px;
+	font-size: 14px;
+}
+
+#oxa .oxa-result {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 0;
+	border-top: 1px solid var(--oa-line);
+}
+
+#oxa .oxa-result button {
+	background: var(--oa-soft);
+	flex-shrink: 0;
+}
+
+#oxa .oxa-saved strong {
+	display: block;
+	margin: 12px 0;
+}
+
+#oxa .oxa-saved a {
+	margin-inline-end: 16px;
+}
+
+#oxa .oxa-save select {
+	display: block;
+	width: 100%;
+	background-color: var(--oa-paper);
+	color: var(--oa-ink);
+	border: 1px solid var(--oa-line);
+	margin-top: 12px;
+	font: inherit;
+	padding-block: 6px;
+}
+
+#oxa p {
+	font: inherit;
+	margin: 0 0 12px;
+	line-height: 1.55;
+}
+
+#oxa .oxa-intro {
+	margin-top: 12px;
+}
+
+#oxa .oxa-intro strong {
+	font-size: 22px;
+	line-height: 1.25;
+	letter-spacing: -0.5px;
+}
+
+#oxa .oxa-intro p {
+	color: var(--oa-sub);
+	margin: 9px 0 18px;
+}
+
+#oxa .oxa-setup {
+	display: flex;
+	gap: 18px;
+	font-size: 13px;
+}
+
+#oxa .oxa-user,
+#oxa .oxa-reply {
+	white-space: pre-wrap;
+}
+
+#oxa .oxa-user {
+	background: var(--oa-soft);
+	margin-inline-start: auto;
+	padding: 9px 12px;
+	width: fit-content;
+	max-width: 92%;
+	border-radius: 10px;
+}
+
+#oxa .oxa-turn + .oxa-turn {
+	margin-top: 24px;
+}
+
+#oxa .oxa-status {
+	font-size: 13px;
+	color: var(--oa-link);
+	padding: 6px 16px;
+	max-height: 92px;
+	overflow: auto;
+	overflow-wrap: anywhere;
+}
+
+#oxa .oxa-elapsed,
+#oxa .oxa-recovery {
+	padding: 0 16px 6px;
+	color: var(--oa-sub);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+#oxa .oxa-composer {
+	margin: 4px 14px;
+	border: 1px solid var(--oa-line);
+	border-radius: 9px;
+	padding: 8px;
+}
+
+#oxa .oxa-composer:focus-within {
+	border-color: var(--oa-sub);
+}
+
+#oxa textarea,
+#oxa input {
+	background: none;
+	border: none;
+	outline: none;
+	box-shadow: none;
+	resize: none;
+	font: inherit;
+	color: inherit;
+	width: 100%;
+	margin: 0;
+	padding: 5px 6px;
+}
+
+#oxa input {
+	border: 1px solid var(--oa-line);
+	margin: 8px 0;
+}
+
+#oxa textarea:focus-visible {
+	outline: none;
+}
+
+#oxa .oxa-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+#oxa .oxa-attachment {
+	display: flex;
+	gap: 6px;
+	justify-content: space-between;
+}
+
+#oxa img {
+	max-height: min(126px, 20dvh);
+	max-width: 80%;
+	object-fit: contain;
+}
+
+#oxa small {
+	padding: 5px 20px 14px;
+	color: var(--oa-sub);
+	font-size: 11.5px;
+	line-height: 1.4;
+}
+
+#oxa .oxa-result small {
+	display: block;
+	text-align: start;
+	padding: 0;
+}
+
+#oxa .oxa-card details {
+	border-bottom: 1px solid var(--oa-line);
+	padding: 10px 0;
+	margin: 4px 0 12px;
+}
+
+#oxa summary {
+	color: var(--oa-link);
+	cursor: pointer;
+}
+
+#oxa ul {
+	list-style: none;
+	margin: 6px 0 4px 3px;
+	padding-inline-start: 12px;
+	border-inline-start: 1px solid var(--oa-line);
+	font-size: 13px;
+}
+
+#oxa li {
+	margin: 5px 0;
+	overflow-wrap: anywhere;
+}
+
+#oxa li span {
+	display: block;
+	color: var(--oa-sub);
+}
+
+#oxa .oxa-card button {
+	width: 100%;
+}
+
+@media (max-width: 520px), (max-height: 580px) {
+
+	#oxa {
+		--oa-top: 106px;
+		inset-inline-end: 10px;
+	}
+
+	#oxa-panel {
+		width: min(396px, calc(100vw - 20px));
+		height: calc(100dvh - var(--oa-top) - 12px);
+	}
+
+	#oxa textarea {
+		font-size: 16px;
+		max-height: 68px;
+	}
+}
+
+@media (max-height: 490px) {
+
+	#oxa header {
+		padding: 5px 10px;
+	}
+
+	#oxa textarea {
+		height: 36px;
+	}
+
+	#oxa small {
+		padding: 3px 12px;
+	}
+
+	#oxa .oxa-thread {
+		padding: 8px 14px;
+	}
+
+	#oxa .oxa-attachment img {
+		max-height: 42px;
+	}
+}
+
+#oxa button:disabled {
+	opacity: 0.52;
+	cursor: default;
+}
+
+#oxa :where(button:hover:not(:disabled)) {
+	background: var(--oa-soft);
+}
+
+#oxa header a:hover {
+	text-decoration: underline;
+}
+
+#oxa #oxa-panel [hidden],
+#oxa #oxa-panel[hidden],
+#oxa .oxa-status:empty {
+	display: none;
+}
+
+#oxa .oxa-settings {
+	margin: 6px 16px;
+	padding: 10px;
+	background: var(--oa-soft);
+	border-radius: 6px;
+	font-size: 13px;
+	overflow: auto;
+	flex: none;
+	max-height: 30%;
+}
+
+#oxa .oxa-keep {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+#oxa .oxa-keep input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	appearance: auto;
+	accent-color: var(--oa-link);
+}
+
+#oxa .oxa-keep input::before {
+	content: none;
+}
+
+#oxa .oxa-sharing {
+	font-size: 12px;
+	color: var(--oa-link);
+	margin-block: 6px;
+}
+
+#oxa video {
+	max-height: min(112px, 18dvh);
+	max-width: 80%;
+	object-fit: contain;
+}
+
+#oxa .oxa-intro .oxa-setup {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+#oxa .oxa-reference {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--oa-soft);
+	padding-inline-start: 8px;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+	max-height: 72px;
+	overflow-y: auto;
+}
+
+#oxa .oxa-change {
+	margin: 12px 0;
+}
+
+#oxa .oxa-change button {
+	border: 1px solid var(--oa-link);
+	color: var(--oa-link);
+}
+
+@media (max-width: 630px) {
+
+	body:has(#oxilay-editor) #oxa {
+		--oa-top: 102px;
+	}
+}
+
+@media (max-width: 356px) {
+
+	#oxilay-editor .oxilay-toolbar:has(#oxa-toggle) :is(.oxilay-tool, #oxa-toggle) {
+		width: 24px;
+		padding-inline: 0;
+	}
+}
+
+@media (max-height: 490px) {
+
+	body:has(:is(#oxilay-editor, #oxilay-admin)) #oxa {
+		--oa-top: 8px;
+	}
+}

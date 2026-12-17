@@ -1,39 +1,68 @@
 /* global oxilayPage */
+// Use editor slots so the inserter, other builders and the page title keep their space.
 wp.domReady( () => {
-	const action = document.createElement( 'a' );
-	action.href = oxilayPage.url;
-	action.className = 'components-button is-primary';
-	action.id = 'oxilay-edit-page';
-	action.textContent = wp.i18n.__( 'Edit with Oxilay', 'oxilay' );
-	action.onclick = ( event ) => {
+	const { createElement: h, Fragment } = wp.element;
+	const { __ } = wp.i18n;
+	const title = __( 'Edit with Oxilay', 'oxilay' );
+	const Status =
+		wp.editor?.PluginPostStatusInfo || wp.editPost?.PluginPostStatusInfo;
+	const MenuItem =
+		wp.editor?.PluginMoreMenuItem || wp.editPost?.PluginMoreMenuItem;
+	let unsubscribe;
+	function open() {
 		const editor = wp.data.select( 'core/editor' );
 		if ( editor.isSavingPost() || editor.isEditedPostDirty() ) {
-			event.preventDefault();
 			wp.data
 				.dispatch( 'core/notices' )
 				.createNotice(
 					'warning',
-					wp.i18n.__(
+					__(
 						'Save your WordPress changes before opening Oxilay.',
 						'oxilay'
 					),
 					{ id: 'oxilay-unsaved' }
 				);
-		}
-	};
-	function mount() {
-		if ( action.isConnected ) {
+			// A save or undo can clear the pending change without a page reload.
+			if ( ! unsubscribe ) {
+				unsubscribe = wp.data.subscribe( () => {
+					if (
+						! editor.isSavingPost() &&
+						! editor.isEditedPostDirty()
+					) {
+						unsubscribe();
+						unsubscribe = undefined;
+						wp.data
+							.dispatch( 'core/notices' )
+							.removeNotice( 'oxilay-unsaved' );
+					}
+				}, 'core/editor' );
+			}
 			return;
 		}
-		document
-			.querySelector(
-				'.editor-header__toolbar, .edit-post-header-toolbar, .editor-header__settings'
-			)
-			?.append( action );
+		window.location.assign( oxilayPage.url );
 	}
-	mount();
-	new MutationObserver( mount ).observe( document.body, {
-		childList: true,
-		subtree: true,
+	wp.plugins.registerPlugin( 'oxilay-edit-page', {
+		icon: 'edit',
+		render: () =>
+			h(
+				Fragment,
+				null,
+				Status &&
+					h(
+						Status,
+						null,
+						h(
+							wp.components.Button,
+							{
+								id: 'oxilay-edit-page',
+								variant: 'primary',
+								onClick: open,
+							},
+							title
+						)
+					),
+				MenuItem &&
+					h( MenuItem, { icon: 'edit', onClick: open }, title )
+			),
 	} );
 } );

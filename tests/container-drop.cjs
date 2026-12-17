@@ -61,9 +61,10 @@ async function run() {
 			.getByRole( 'button', { name: 'Choose an element' } )
 			.waitFor();
 		await page
-			.getByText(
-				OXILAY_ENGINE === 'js' ? 'JS fallback' : 'Rust / WASM',
-				{ exact: true }
+			.locator(
+				'#oxilay-editor[data-engine="' +
+					( OXILAY_ENGINE === 'js' ? 'js' : 'wasm' ) +
+					'"]'
 			)
 			.waitFor();
 		const [ live ] = await Promise.all( [

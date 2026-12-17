@@ -332,7 +332,6 @@ window.OxilayDesign = ( () => {
 				icon( type === 'size' ? 'ruler' : 'font' )
 			);
 			if ( type === 'font' ) {
-				input.value = input.style.fontFamily = entry.value;
 				input.oninput = () => input.setCustomValidity( '' );
 				input.onchange = () => {
 					const v = input.value.trim();
@@ -343,11 +342,16 @@ window.OxilayDesign = ( () => {
 						input.reportValidity();
 						return;
 					}
-					input.value = input.style.fontFamily = v;
-					commit( v );
+					const face = window.OxilayFonts.resolve( v );
+					input.value = window.OxilayFonts.label( face );
+					input.style.fontFamily = face;
+					commit( face );
 				};
 			}
-			let editor = input;
+			let editor =
+				type === 'font'
+					? window.OxilayFonts.suggest( input, entry.value )
+					: input;
 			if ( type === 'size' ) {
 				const size = parseSize( entry.value );
 				const unit = unitMenu( 'Custom size', units, size.unit, () =>
@@ -399,7 +403,7 @@ window.OxilayDesign = ( () => {
 				el(
 					'small',
 					{},
-					'Use a font loaded by the theme or installed on the device.'
+					'Search the catalog or enter a family from your theme. Fonts marked Google load from Google when selected.'
 				)
 			);
 		}
@@ -473,14 +477,36 @@ window.OxilayDesign = ( () => {
 			trigger,
 		} );
 		const anchor = trigger.closest( '.oxilay-popover,aside' ) || trigger;
+		// Keep left-aligned text visible when a wide popover would cover it.
+		const frame = app.querySelector( '.oxilay-stage iframe:not([hidden])' );
+		const selected =
+			frame?.contentDocument?.querySelector( '.oxilay-selected' );
+		let alignEnd = false;
+		if ( selected && anchor.matches( 'aside' ) ) {
+			const range = selected.ownerDocument.createRange();
+			const text =
+				selected.querySelector(
+					'[data-part=title],[data-part=body],[data-part=button]'
+				) || selected;
+			range.selectNodeContents( text );
+			const rect = range.getBoundingClientRect();
+			const center =
+				frame.getBoundingClientRect().left + rect.left + rect.width / 2;
+			alignEnd =
+				center < anchor.getBoundingClientRect().right + 330 &&
+				innerWidth > 960;
+		}
 		function position() {
 			const pos = trigger.getBoundingClientRect();
-			const right = anchor.getBoundingClientRect().right;
-			panel.style.left =
-				Math.max(
-					6,
-					Math.min( right + 6, innerWidth - panel.offsetWidth - 6 )
-				) + 'px';
+			const bounds = anchor.getBoundingClientRect();
+			const limit = innerWidth - panel.offsetWidth - 6;
+			let left = bounds.right + 6;
+			if ( alignEnd ) {
+				left = limit;
+			} else if ( anchor.matches( '.oxilay-popover' ) && left > limit ) {
+				left = bounds.left - panel.offsetWidth - 6;
+			}
+			panel.style.left = Math.max( 6, Math.min( left, limit ) ) + 'px';
 			panel.style.top =
 				Math.max(
 					6,
@@ -528,6 +554,12 @@ window.OxilayDesign = ( () => {
 				if (
 					topPanel()?.panel !== panel ||
 					document.querySelector( '.media-modal' )
+				) {
+					return;
+				}
+				if (
+					e.key === 'Escape' &&
+					e.target.matches( '.ox-font-input[aria-expanded=true]' )
 				) {
 					return;
 				}
@@ -633,7 +665,7 @@ window.OxilayDesign = ( () => {
 			reset.hidden = ! keys.length;
 			edit.dataset.linked = String( Boolean( keys.length ) );
 		}
-		for ( const event of [ 'click', 'change', 'oxilay-pick' ] ) {
+		for ( const event of [ 'click', 'input', 'change', 'oxilay-pick' ] ) {
 			body.addEventListener( event, sync );
 		}
 		sync();
@@ -699,7 +731,12 @@ window.OxilayDesign = ( () => {
 			const linked = linkedValue( type, value );
 			trigger.dataset.linked = String( Boolean( linked ) );
 			trigger.title = linked
-				? title + ' · ' + linked.name + ' (' + linked.value + ')'
+				? title +
+				  ' · ' +
+				  linked.name +
+				  ' (' +
+				  window.OxilayFonts.label( linked.value ) +
+				  ')'
 				: title;
 		}
 		function content( close ) {
@@ -728,7 +765,11 @@ window.OxilayDesign = ( () => {
 				list.replaceChildren();
 				for ( const item of all ) {
 					if (
-						! ( item.name + ' ' + item.value )
+						! (
+							item.name +
+							' ' +
+							window.OxilayFonts.label( item.value )
+						)
 							.toLowerCase()
 							.includes( query )
 					) {
@@ -764,7 +805,11 @@ window.OxilayDesign = ( () => {
 							'span',
 							{},
 							item.name,
-							el( 'small', {}, item.value )
+							el(
+								'small',
+								{},
+								window.OxilayFonts.label( item.value )
+							)
 						)
 					);
 					if ( linked?.id === item.id ) {
@@ -957,7 +1002,16 @@ window.OxilayDesign = ( () => {
 			refresh( next );
 			change( next );
 		}
-		text.oninput = () => text.setCustomValidity( '' );
+		text.oninput = () => {
+			text.setCustomValidity( '' );
+			if (
+				/^#(?:[a-f0-9]{6}|[a-f0-9]{8})$/i.test( text.value ) ||
+				( ! options.hexOnly &&
+					/^(transparent|inherit)$/i.test( text.value ) )
+			) {
+				text.onchange();
+			}
+		};
 		text.onchange = () => {
 			const v = text.value.trim();
 			if (
@@ -1024,7 +1078,15 @@ window.OxilayDesign = ( () => {
 	// Keep units out of the native number field, even on paste. Validate against
 	// the decimal grammar accepted by WordPress before committing a value.
 	function bindSize( input, allowedUnits, commit ) {
-		input.oninput = () => input.setCustomValidity( '' );
+		input.oninput = () => {
+			input.setCustomValidity( '' );
+			if (
+				input.validity.valid &&
+				( ! input.value || numeric.test( input.value ) )
+			) {
+				update();
+			}
+		};
 		function update( suffix ) {
 			input.setCustomValidity( '' );
 			if ( input.value && ! numeric.test( input.value ) ) {
@@ -1102,7 +1164,13 @@ window.OxilayDesign = ( () => {
 				unit.value = size.unit || ( line ? '' : unit.value );
 			}
 			input.disabled = range.disabled = keyword;
-			input.value = keyword ? '' : size.number;
+			if (
+				keyword ||
+				input.ownerDocument.activeElement !== input ||
+				input.value !== String( size.number )
+			) {
+				input.value = keyword ? '' : size.number;
+			}
 			const small = [ 'rem', 'em', 's', '' ].includes( unit.value );
 			if ( stroke ) {
 				range.max = 10;
@@ -1139,6 +1207,7 @@ window.OxilayDesign = ( () => {
 		}
 		range.oninput = () => {
 			input.value = range.value;
+			range.onchange();
 		};
 		range.onchange = () => apply( range.value + unit.value );
 		bindSize( input, options, ( number, suffix ) =>
@@ -1433,7 +1502,7 @@ window.OxilayDesign = ( () => {
 				: 'linear-gradient(' + angle.value + 'deg,';
 			change( prefix + stops.join( ',' ) + ')' );
 		};
-		angle.onchange = gradient;
+		angle.oninput = angle.onchange = gradient;
 		function show( mode, commit = true ) {
 			wrap.dataset.mode = mode;
 			details.replaceChildren();
@@ -1515,8 +1584,14 @@ window.OxilayDesign = ( () => {
 		range.value = value || 1;
 		range.oninput = () => {
 			input.value = range.value;
+			range.onchange();
 		};
 		range.onchange = () => change( range.value );
+		input.oninput = () => {
+			if ( input.validity.valid ) {
+				input.onchange();
+			}
+		};
 		input.onchange = () => {
 			if ( ! input.reportValidity() ) {
 				return;
@@ -1573,8 +1648,15 @@ window.OxilayDesign = ( () => {
 			range.value = Number.isFinite( initial ) ? initial : base;
 			input.value = range.value;
 			current.set( key, Number( range.value ) );
+			input.oninput = () => {
+				if ( input.value && input.validity.valid ) {
+					range.value = input.value;
+					range.onchange();
+				}
+			};
 			range.oninput = () => {
 				input.value = range.value;
+				range.onchange();
 			};
 			range.onchange = () => {
 				current.set( key, Number( range.value ) );
@@ -1646,6 +1728,11 @@ window.OxilayDesign = ( () => {
 					? 'repeat(' + count.valueAsNumber + ',minmax(0,1fr))'
 					: ''
 			);
+		};
+		count.oninput = () => {
+			if ( count.validity.valid ) {
+				apply();
+			}
 		};
 		count.onchange = apply;
 		function mode( type, commit ) {
@@ -1796,8 +1883,16 @@ window.OxilayDesign = ( () => {
 				rangeInput.oninput = () => {
 					values[ title ] = Number( rangeInput.value );
 					input.value = rangeInput.value;
+					apply();
 				};
 				rangeInput.onchange = apply;
+				input.oninput = () => {
+					if ( input.value && input.validity.valid ) {
+						rangeInput.value = input.value;
+						values[ title ] = Number( rangeInput.value );
+						apply();
+					}
+				};
 				input.onchange = () => {
 					if ( ! input.reportValidity() ) {
 						return;
@@ -2014,7 +2109,7 @@ window.OxilayDesign = ( () => {
 					} );
 				caption.querySelector( '.oxilay-global-trigger' )?.remove();
 				if ( menu ) {
-					caption.append( menu.trigger );
+					caption.insertBefore( menu.trigger, reset );
 				}
 				const local = linkedValue( type, value )?.value || value;
 				function apply( v ) {
@@ -2025,7 +2120,7 @@ window.OxilayDesign = ( () => {
 				}
 				if ( kind === 'edges' ) {
 					const dim = edges( key, name, value, change, menu || null );
-					caption.insertBefore( dim.unit, reset );
+					caption.insertBefore( dim.unit, menu?.trigger || reset );
 					view = dim.row;
 				} else if ( type === 'size' ) {
 					view = measure( key, name, local, apply );
@@ -2036,12 +2131,12 @@ window.OxilayDesign = ( () => {
 					for ( const family of kind.split( '|' ) ) {
 						families[ family ] = label( family );
 					}
-					if ( local && ! Object.hasOwn( families, local ) ) {
-						families[ local ] = local;
-					}
-					view = select( families, local, apply, {
-						'aria-label': name,
-					} );
+					view = window.OxilayFonts.enhance(
+						select( families, local, apply, {
+							'aria-label': name,
+						} ),
+						local
+					);
 				}
 			} else {
 				view = contentField(

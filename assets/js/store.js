@@ -321,9 +321,18 @@ window.OxilayStore = class OxilayStore {
 			? { ...c, ...previous }
 			: { op: 'remove', id: node.id };
 	}
-	edit( command ) {
+	edit( command, merge = false ) {
 		const reverse = this.apply( command );
-		this.undoStack.push( reverse );
+		const last = this.undoStack.at( -1 );
+		if (
+			! merge ||
+			! last ||
+			last.op !== reverse.op ||
+			last.id !== reverse.id ||
+			last.key !== reverse.key
+		) {
+			this.undoStack.push( reverse );
+		}
 		if ( this.undoStack.length > 200 ) {
 			this.undoStack.shift();
 		}
