@@ -80,7 +80,7 @@ window.OxilayInstant = ( () => {
 		if ( ! sheet ) {
 			sheet = doc.createElement( 'style' );
 			sheet.dataset.oxilayStyle = '';
-			el.prepend( sheet );
+			window.Oxilay.insertOverride( el, sheet );
 		}
 		const selector =
 			'.oxilay-document .oxilay-element[data-oxilay-key="' +

@@ -2,9 +2,9 @@
 
 Oxilay is a WordPress plugin for building pages and theme templates in a full-screen visual editor. The editor runs on a bundled Rust engine compiled to WebAssembly (WASM). PHP renders the pages visitors see.
 
-**[Download Oxilay 1.0.0 for WordPress](https://github.com/oxilaybuilder/oxilay/releases/download/v1.0.0/oxilay-1.0.0.zip)** · [All releases](https://github.com/oxilaybuilder/oxilay/releases) · [Read the release notes](docs/release-1.0.0.md).
+**[Download Oxilay 1.0.1 for WordPress](https://github.com/oxilaybuilder/oxilay/releases/download/v1.0.1/oxilay-1.0.1.zip)** · [All releases](https://github.com/oxilaybuilder/oxilay/releases) · [Read the release notes](docs/release-1.0.1.md).
 
-Oxilay provides one Assistant conversation for questions, navigation, pages and theme templates. In **Oxilay → AI & MCP**, connect your provider and save a model to show Assistant in the admin and editor headers. External agents use the separate MCP URL and Oxilay key. [Assistant guide (Indonesian)](docs/release-0.27.0.md) · [Published packages](https://github.com/oxilaybuilder/oxilay/releases).
+Oxilay provides one Assistant conversation for questions, navigation, pages and theme templates. On WordPress 7.0+, activate and configure an AI provider under **Settings → Connectors**, then choose **Check availability** in **Oxilay → AI & MCP**. Choose a text model, click **Test connection** (one potentially billable “Reply OK” request), then **Save model**. The optional Assistant uses only the WordPress AI Client. Legacy Oxilay keys are ignored and can be removed in AI & MCP. External agents use the separate MCP URL and Oxilay key. [Assistant setup](docs/release-1.0.1.md#assistant-setup) · [Published packages](https://github.com/oxilaybuilder/oxilay/releases).
 
 The installation ZIP includes the plugin, the compiled WASM module, and the Rust source. The developer package, `dist/oxilay-source.zip`, also includes lint configuration, release scripts, tests, and a sample add-on.
 
@@ -226,15 +226,15 @@ Run the following commands from the project root. The build runs PostCSS with Au
 ```sh
 npm ci --ignore-scripts
 export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
-python3 build-release.py --tag v1.0.0
-(cd dist && sha256sum --check oxilay-1.0.0.zip.sha256)
+python3 build-release.py --tag v1.0.1
+(cd dist && sha256sum --check oxilay-1.0.1.zip.sha256)
 ```
 
 For a new release, update the version numbers and add release notes in `docs/release-X.Y.Z.md`. Once the changes are on the main branch, tag the release commit and push the tag to GitHub. Replace the example version below with the new version.
 
 ```sh
-git tag -a v1.0.0 -m "Oxilay 1.0.0"
-git push origin v1.0.0
+git tag -a v1.0.1 -m "Oxilay 1.0.1"
+git push origin v1.0.1
 ```
 
 [GitHub Actions](.github/workflows/release.yml) compiles the tagged Rust source with locked dependencies, runs the Rust and Node tests, and checks PHP syntax. After all checks pass, it publishes the installation ZIP, SHA-256 checksum, and developer source archive. Versions in the 0.x series are marked as pre-releases. Use **Re-run jobs** to retry a failure that occurred before publication. The workflow never overwrites an existing release.

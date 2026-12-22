@@ -2,6 +2,7 @@
 <ruleset name="Oxilay">
 	<description>WordPress Coding Standards for Oxilay, its example addon and integration tests.</description>
 	<file>oxilay.php</file>
+	<file>uninstall.php</file>
 	<file>includes</file>
 	<file>views</file>
 	<file>examples</file>

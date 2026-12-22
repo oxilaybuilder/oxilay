@@ -93,7 +93,7 @@ foreach ( array(
 		check_group( oxilay_image_size( (array) $node['props'], 'demo' ) === array( 320, 180 ), 'Addon dimensions' );
 		continue;
 	}
-	$html = oxilay_render_block( $node, 1, 0 );
+	$html = oxilay_render_block( $node, 1, 0 ) . implode( '', oxilay_element_styles( $node, 1, null ) );
 	foreach ( $props as $name => $value ) {
 		check_group( strpos( $html, ':' . $value . ';' ) !== false, 'Render ' . $name );
 	}

@@ -72,7 +72,6 @@
 						: __( 'Save your work and refresh Oxilay.', 'oxilay' ) )
 			);
 			failure.code = data?.code;
-			failure.reason = data?.data?.reason;
 			failure.slow =
 				timeout ||
 				data?.code === 'provider_busy' ||
@@ -100,7 +99,7 @@
 				: '#oxilay-admin .ox-brand'
 		)
 	) {
-		if ( ! profile.revision || ! profile.model ) {
+		if ( profile.state !== 'ready' || ! profile.model ) {
 			toggle.remove();
 			if ( ! panel.hidden ) {
 				close();
@@ -145,25 +144,9 @@
 	settings.hidden = true;
 	const instructions = make( settings, 'div', 'oxa-setup' );
 	function setupLink( parent, label ) {
-		const target = link( parent, label, cfg.setup, true );
-		const field = id( 'om-api-key' );
-		if ( field ) {
-			target.href = '#om-chat';
-			target.removeAttribute( 'target' );
-			target.addEventListener( 'click', ( event ) => {
-				event.preventDefault();
-				close();
-				id( 'om-chat' ).scrollIntoView();
-				const model = id( 'om-model' );
-				const focus =
-					parent === recovery && model && ! model.disabled
-						? model
-						: field;
-				focus.focus( { preventScroll: true } );
-			} );
-		}
+		link( parent, label, cfg.setup, true );
 	}
-	setupLink( instructions, __( 'Manage API connection', 'oxilay' ) );
+	setupLink( instructions, __( 'Manage WordPress connectors', 'oxilay' ) );
 	const keepLabel = make( settings, 'label', 'oxa-keep' );
 	const keep = make( keepLabel, 'input' );
 	keep.type = 'checkbox';
@@ -199,47 +182,9 @@
 	status.setAttribute( 'role', 'status' );
 	const recovery = make( panel, 'div', 'oxa-recovery' );
 	recovery.hidden = true;
-	function showRecovery( error ) {
+	function showRecovery( error, labelText, action, retryModel, hasImage ) {
 		recovery.replaceChildren();
-		const base = 'https://platform.openai.com/settings/';
-		const limits = () =>
-			link(
-				recovery,
-				__( 'API limits', 'oxilay' ),
-				base + 'organization/limits',
-				true
-			);
-		if ( error.code === 'openai_rate' ) {
-			limits();
-		} else if (
-			error.code === 'openai_quota' ||
-			error.code === 'openai_limit'
-		) {
-			if ( error.reason === 'api_key_spend_limit_exceeded' ) {
-				link(
-					recovery,
-					__( 'API key settings', 'oxilay' ),
-					base + 'organization/api-keys',
-					true
-				);
-			} else if ( error.reason === 'project_spend_limit_exceeded' ) {
-				link(
-					recovery,
-					__( 'Project settings', 'oxilay' ),
-					base,
-					true
-				);
-			} else {
-				link(
-					recovery,
-					__( 'API billing', 'oxilay' ),
-					base + 'organization/billing',
-					true
-				);
-				recovery.append( ' · ' );
-				limits();
-			}
-		} else if ( error.code === 'incomplete_layout' ) {
+		if ( error.code === 'incomplete_layout' ) {
 			button(
 				recovery,
 				__( 'Start with one section', 'oxilay' ),
@@ -257,9 +202,95 @@
 					update();
 				}
 			);
-			setupLink( recovery, __( 'Change model', 'oxilay' ) );
-		} else if ( error.slow ) {
-			setupLink( recovery, __( 'Change model', 'oxilay' ) );
+		}
+		if (
+			error.slow ||
+			[
+				'ai_image',
+				'ai_response',
+				'ai_unavailable',
+				'provider_changed',
+			].includes( error.code )
+		) {
+			setupLink(
+				recovery,
+				__( 'Manage WordPress connectors', 'oxilay' )
+			);
+		}
+		const canRetry = [
+			'ai_model',
+			'ai_image',
+			'ai_limit',
+			'ai_request',
+			'ai_response',
+			'ai_server',
+			'ai_network',
+			'ai_permission',
+			'ai_auth',
+			'provider_busy',
+			'provider_timeout',
+		].includes( error.code );
+		if ( canRetry && ! retryModel ) {
+			const choices = Object.entries( profile.models ).filter(
+				( [ key, entry ] ) =>
+					key !== profile.selected && ( ! hasImage || entry.image )
+			);
+			if ( choices.length ) {
+				const retryBox = make( recovery, 'div', 'oxa-retry' );
+				const label = make(
+					retryBox,
+					'label',
+					'',
+					__( 'Try another model once', 'oxilay' )
+				);
+				const select = make( label, 'select' );
+				make(
+					select,
+					'option',
+					'',
+					__( 'Select a model…', 'oxilay' )
+				).value = '';
+				for ( const [ key, entry ] of choices ) {
+					make( select, 'option', '', entry.label ).value = key;
+				}
+				make(
+					retryBox,
+					'div',
+					'',
+					__(
+						'Retry sends the same request and any attachments to the selected provider. Charges may apply.',
+						'oxilay'
+					)
+				);
+				const retry = button(
+					retryBox,
+					__( 'Retry once', 'oxilay' ),
+					null,
+					() => {
+						if ( select.value && ! task ) {
+							run(
+								labelText,
+								action,
+								true,
+								select.value,
+								hasImage
+							);
+						}
+					}
+				);
+				retry.disabled = true;
+				select.addEventListener( 'change', () => {
+					retry.disabled = ! select.value;
+				} );
+			}
+		}
+		if ( canRetry || error.code === 'provider_changed' ) {
+			link(
+				recovery,
+				__( 'Choose a model in AI & MCP', 'oxilay' ),
+				cfg.modelsUrl,
+				true
+			);
 		}
 		recovery.hidden = ! recovery.childElementCount;
 	}
@@ -348,34 +379,136 @@
 	);
 	stop.hidden = true;
 	const notice = make( panel, 'small' );
+	const modelSelect = id( 'om-model' );
+	const testModel = id( 'om-model-test' );
+	const saveModel = id( 'om-model-save' );
+	const modelResult = id( 'om-model-result' );
+	let modelPending = false;
+	function syncModelButtons() {
+		if ( ! modelSelect ) {
+			return;
+		}
+		const dirty = modelSelect.value !== profile.selected;
+		saveModel.disabled = modelPending || ! dirty;
+		testModel.disabled = modelPending;
+		modelSelect.disabled = modelPending;
+		id( 'om-ai-refresh' ).disabled = modelPending;
+		id( 'om-ask' ).disabled = modelPending || dirty;
+	}
+	function listModels() {
+		if ( ! modelSelect ) {
+			return;
+		}
+		const previous =
+			modelSelect.dataset.revision === profile.revision
+				? modelSelect.value
+				: profile.selected;
+		id( 'om-model-fields' ).hidden = ! profile.revision;
+		modelSelect.dataset.revision = profile.revision;
+		modelSelect.replaceChildren();
+		make(
+			modelSelect,
+			'option',
+			'',
+			__( 'WordPress default', 'oxilay' )
+		).value = '';
+		for ( const [ key, entry ] of Object.entries( profile.models ) ) {
+			make(
+				modelSelect,
+				'option',
+				'',
+				entry.label +
+					( entry.image ? ' · ' + __( 'Vision', 'oxilay' ) : '' )
+			).value = key;
+		}
+		modelSelect.value = profile.models[ previous ] ? previous : '';
+		if ( modelSelect.value !== previous ) {
+			modelResult.textContent = '';
+		}
+		syncModelButtons();
+	}
+	modelSelect?.addEventListener( 'change', () => {
+		modelResult.classList.remove( 'om-failed' );
+		modelResult.textContent =
+			modelSelect.value !== profile.selected
+				? __( 'Save to use this model in Assistant.', 'oxilay' )
+				: '';
+		syncModelButtons();
+	} );
+	async function modelAction( action ) {
+		if ( modelPending || task ) {
+			return;
+		}
+		modelPending = true;
+		++requestVersion;
+		syncModelButtons();
+		const test = action === 'test_model';
+		modelResult.textContent = test
+			? __( 'Waiting for a test reply…', 'oxilay' )
+			: __( 'Saving…', 'oxilay' );
+		modelResult.classList.remove( 'om-failed' );
+		try {
+			const result = await post( {
+				action,
+				model: modelSelect.value,
+				revision: profile.revision,
+			} );
+			if ( test ) {
+				modelResult.textContent =
+					modelSelect.value === profile.selected
+						? __(
+								'Test passed. The model returned a reply.',
+								'oxilay'
+						  )
+						: __(
+								'Test passed. Save to use this model in Assistant.',
+								'oxilay'
+						  );
+			} else {
+				providerState( result.provider );
+				modelResult.textContent = __(
+					'Model saved for your account on this site.',
+					'oxilay'
+				);
+			}
+		} catch ( error ) {
+			modelResult.classList.add( 'om-failed' );
+			modelResult.textContent = error.message;
+		} finally {
+			modelPending = false;
+			syncModelButtons();
+		}
+	}
+	testModel?.addEventListener( 'click', () => modelAction( 'test_model' ) );
+	saveModel?.addEventListener( 'click', () => modelAction( 'save_model' ) );
 	function providerState( next ) {
-		if ( next && profile.revision !== next.revision ) {
-			// Retain unsent text on a model switch at the same destination only.
-			const draft =
-				next.url && next.url === profile.url ? input.value : '';
-			clear();
+		if ( next ) {
+			if ( profile.revision !== next.revision ) {
+				clear();
+			}
 			profile = next;
-			input.value = draft;
 		}
 		mount();
+		listModels();
 		provider.textContent = profile.model || '';
 		notice.textContent = profile.revision
-			? sprintf(
-					/* translators: %s is the API hostname. */
-					__(
-						'AI requests send recent chat, AI layouts and attachments to %s.',
-						'oxilay'
-					),
-					new URL( profile.url ).hostname
-			  )
-			: __(
-					'Save an API URL and key in AI & MCP to send prompts.',
+			? __(
+					'AI requests send recent chat, layouts and attachments to the provider selected by WordPress.',
 					'oxilay'
-			  );
+			  )
+			: profile.message;
+		const state = id( 'om-provider' );
+		if ( state ) {
+			state.dataset.state = profile.state;
+			state.textContent = profile.message;
+		}
+		if ( id( 'om-ask' ) ) {
+			id( 'om-ask' ).hidden = profile.state !== 'ready';
+		}
 		update();
 	}
 	async function refresh() {
-		if ( task ) {
+		if ( task || modelPending ) {
 			return;
 		}
 		try {
@@ -386,12 +519,20 @@
 			}
 		} catch ( error ) {
 			status.textContent = error.message;
+			if ( id( 'om-provider' ) ) {
+				id( 'om-provider' ).textContent = error.message;
+			}
 		}
 	}
 	window.addEventListener( 'focus', refresh );
-	window.addEventListener( 'oxilay-api-updated', ( event ) => {
-		++requestVersion;
-		providerState( event.detail );
+	id( 'om-ai-refresh' )?.addEventListener( 'click', async ( event ) => {
+		const control = event.currentTarget;
+		control.disabled = true;
+		try {
+			await refresh();
+		} finally {
+			control.disabled = false;
+		}
 	} );
 	id( 'om-ask' )?.addEventListener( 'click', ( event ) =>
 		open( event.currentTarget )
@@ -407,6 +548,8 @@
 		input.focus();
 	}
 	function close() {
+		recovery.hidden = true;
+		recovery.replaceChildren();
 		settings.hidden = true;
 		attachLayout();
 		cancel();
@@ -451,12 +594,19 @@
 		busy( false );
 		detach();
 	}
-	async function run( label, action, generation = false ) {
+	async function run(
+		label,
+		action,
+		generation = false,
+		retryModel,
+		hasImage = false
+	) {
 		if ( task ) {
 			return;
 		}
 		const controller = new AbortController();
 		task = controller;
+		recovery.replaceChildren();
 		recovery.hidden = true;
 		status.textContent = label;
 		busy( true );
@@ -471,19 +621,19 @@
 				elapsed.textContent = sprintf(
 					/* translators: 1: model ID, 2: elapsed seconds. */
 					__( '%1$s · %2$d s elapsed', 'oxilay' ),
-					profile.model,
+					profile.models[ retryModel ]?.label || profile.model,
 					seconds
 				);
 				elapsed.hidden = false;
 			}, 1000 );
 		}
 		try {
-			await action( controller.signal );
+			await action( controller.signal, retryModel );
 		} catch ( error ) {
 			if ( ! controller.signal.aborted ) {
 				status.textContent = error.message;
 				if ( generation ) {
-					showRecovery( error );
+					showRecovery( error, label, action, retryModel, hasImage );
 				}
 			}
 		} finally {
@@ -506,6 +656,7 @@
 		stream = null;
 	}
 	function detach() {
+		recovery.querySelector( '.oxa-retry' )?.remove();
 		shared.hidden = true;
 		preview.hidden = true;
 		preview.srcObject = null;
@@ -544,8 +695,7 @@
 		return (
 			id( 'om-key' )?.value ||
 			id( 'om-check-key' )?.value ||
-			id( 'om-provided' )?.value ||
-			id( 'om-api-key' )?.value
+			id( 'om-provided' )?.value
 		);
 	}
 	function capture() {
@@ -735,10 +885,11 @@
 		} );
 		run(
 			__( 'Generating the next sections…', 'oxilay' ),
-			async ( signal ) => {
+			async ( signal, retryModel ) => {
 				const next = await post(
 					{
 						action: 'ask',
+						retryModel,
 						prompt,
 						revision: profile.revision,
 						previousBlocks: blocks,
@@ -1089,9 +1240,9 @@
 		};
 		run(
 			__( 'Waiting for a reply…', 'oxilay' ),
-			async ( signal ) => {
+			async ( signal, retryModel ) => {
 				const data = await post(
-					{ ...payload, revision: profile.revision },
+					{ ...payload, retryModel, revision: profile.revision },
 					signal
 				);
 				if ( signal.aborted ) {
@@ -1126,7 +1277,9 @@
 				}
 				thread.scrollTop = turn.offsetTop - thread.offsetTop;
 			},
-			true
+			true,
+			undefined,
+			!! snapshot
 		);
 	}
 	input.addEventListener( 'input', () => {

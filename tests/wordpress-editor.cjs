@@ -47,6 +47,11 @@ assert.equal( env.OXILAY_DESIGN_TEST, '1' );
 		const welcome = page.getByRole( 'dialog', {
 			name: /Welcome to the editor/,
 		} );
+		// Wait for the editor store before locating header controls. The welcome
+		// modal may mount after the initial toolbar render on a new account.
+		await page.waitForFunction( () =>
+			window.wp.data.select( 'core/editor' ).getCurrentPostId()
+		);
 		if ( await welcome.isVisible() ) await page.keyboard.press( 'Escape' );
 		const action = page.locator( '#oxilay-edit-page' );
 		// WordPress remembers the visibility of the settings sidebar.
@@ -54,6 +59,11 @@ assert.equal( env.OXILAY_DESIGN_TEST, '1' );
 			name: 'Settings',
 			exact: true,
 		} );
+		await header
+			.locator( 'button[aria-label="Settings"]' )
+			.first()
+			.waitFor();
+		if ( await welcome.isVisible() ) await page.keyboard.press( 'Escape' );
 		await settings.waitFor();
 		if ( ( await settings.getAttribute( 'aria-expanded' ) ) === 'false' )
 			await settings.click();

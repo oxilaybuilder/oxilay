@@ -168,45 +168,34 @@ defined( 'ABSPATH' ) || exit;
 			<section id="om-chat">
 				<h2><?php esc_html_e( 'Assistant', 'oxilay' ); ?></h2>
 				<?php if ( oxilay_assistant_allowed() ) : ?>
-					<?php $oxilay_profile = oxilay_provider_public( oxilay_provider_profile() ); ?>
-					<p><?php esc_html_e( 'Save a model to show Assistant in the admin and editor headers. Ask questions, find pages or create page and theme template drafts in one conversation.', 'oxilay' ); ?></p>
-					<form id="om-api" autocomplete="off" method="post">
-						<div class="om-clients" role="group" aria-label="<?php esc_attr_e( 'API provider', 'oxilay' ); ?>">
-							<?php foreach ( oxilay_provider_presets() as $oxilay_label => $oxilay_preset ) : ?>
-								<button type="button" data-url="<?php echo esc_url( $oxilay_preset['url'] ); ?>" data-keys="<?php echo esc_url( $oxilay_preset['keys'] ); ?>"><?php echo esc_html( $oxilay_label ); ?></button>
-							<?php endforeach; ?>
-							<button type="button" data-url=""><?php esc_html_e( 'Custom', 'oxilay' ); ?></button>
-						</div>
-						<label for="om-api-url"><?php esc_html_e( 'API URL', 'oxilay' ); ?></label>
-						<input type="url" id="om-api-url" dir="ltr" required maxlength="512" placeholder="https://api.example.com/v1" value="<?php echo esc_attr( $oxilay_profile['url'] ?? 'https://api.openai.com/v1' ); ?>">
-						<div class="om-api-caption">
-							<label for="om-api-key"><?php esc_html_e( 'Provider API key', 'oxilay' ); ?></label>
-							<a id="om-api-link" target="_blank" rel="noopener noreferrer" hidden><?php esc_html_e( 'Get API key', 'oxilay' ); ?> ↗</a>
-						</div>
-						<input type="password" id="om-api-key" dir="ltr" autocomplete="new-password" maxlength="2048" required>
-						<p id="om-freellm-info" data-urls="<?php echo esc_attr( oxilay_freellmapi_local() ? implode( ' ', OXILAY_FREELLMAPI_LOCAL ) : '' ); ?>" hidden><?php esc_html_e( 'Paste the unified API key from Keys in FreeLLMAPI. Your gateway may forward requests to its configured providers.', 'oxilay' ); ?></p>
-						<p id="om-openai-info" hidden>
-							<?php esc_html_e( 'OpenAI API usage is billed separately from ChatGPT. Loading models verifies your key, but does not check your available quota.', 'oxilay' ); ?>
-							<a href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'API billing', 'oxilay' ); ?> ↗</a>
-							<a href="https://platform.openai.com/settings/organization/limits" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'API limits', 'oxilay' ); ?> ↗</a>
-						</p>
-						<div id="om-api-options" hidden>
-							<div class="om-api-caption">
-								<label for="om-model" id="om-model-label"><?php esc_html_e( 'Chat model', 'oxilay' ); ?></label>
-								<button type="button" id="om-refresh" class="om-link"><?php esc_html_e( 'Refresh models', 'oxilay' ); ?></button>
+					<?php $oxilay_ai = oxilay_ai_status(); ?>
+					<p class="om-ai-state" id="om-provider" role="status" data-state="<?php echo esc_attr( $oxilay_ai['state'] ); ?>"><?php echo esc_html( $oxilay_ai['message'] ); ?></p>
+					<?php if ( 'unsupported' !== $oxilay_ai['state'] ) : ?>
+						<p><?php esc_html_e( 'WordPress manages provider credentials. Model preferences apply only to your account on this site.', 'oxilay' ); ?></p>
+						<div id="om-model-fields" hidden>
+							<label for="om-model"><?php esc_html_e( 'Assistant model', 'oxilay' ); ?></label>
+							<select id="om-model" aria-describedby="om-model-note"></select>
+							<p id="om-model-note"><?php esc_html_e( 'Test connection sends “Reply OK” once to the selected model. Tests and chat may use paid quota.', 'oxilay' ); ?></p>
+							<div class="om-actions">
+								<button class="ox-btn" id="om-model-test" type="button"><?php esc_html_e( 'Test connection', 'oxilay' ); ?></button>
+								<button class="ox-btn ox-primary" id="om-model-save" type="button" disabled><?php esc_html_e( 'Save model', 'oxilay' ); ?></button>
 							</div>
-							<select id="om-model" dir="ltr" disabled></select>
-							<input id="om-model-manual" dir="ltr" maxlength="150" hidden disabled>
-							<p id="om-manual-hint" hidden><?php esc_html_e( 'This custom server has no model list. Enter a model ID. Saving sends one short test prompt.', 'oxilay' ); ?></p>
+							<p id="om-model-result" role="status"></p>
 						</div>
-						<p id="om-api-hint"><?php esc_html_e( 'Connect to load chat models. Choose one to save your encrypted key. Chat usage may incur charges.', 'oxilay' ); ?></p>
 						<div class="om-actions">
-							<button type="submit" id="om-api-save" class="ox-btn ox-primary" disabled><?php esc_html_e( 'Connect', 'oxilay' ); ?></button>
-							<button type="button" class="ox-btn" id="om-ask" hidden><?php esc_html_e( 'Open assistant', 'oxilay' ); ?></button>
-							<button type="button" class="om-link" id="om-disconnect" hidden><?php esc_html_e( 'Disconnect', 'oxilay' ); ?></button>
+							<button class="ox-btn" type="button" id="om-ask" <?php echo 'ready' !== $oxilay_ai['state'] ? 'hidden' : ''; ?>><?php esc_html_e( 'Open assistant', 'oxilay' ); ?></button>
+							<a class="ox-btn" href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Manage connectors ↗', 'oxilay' ); ?></a>
+							<button class="om-link" type="button" id="om-ai-refresh"><?php esc_html_e( 'Check availability', 'oxilay' ); ?></button>
 						</div>
-						<p id="om-provider" role="status"></p>
-					</form>
+					<?php endif; ?>
+					<?php if ( metadata_exists( 'user', get_current_user_id(), oxilay_provider_meta() ) ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="oxilay_remove_legacy_ai">
+							<?php wp_nonce_field( 'oxilay_remove_legacy_ai' ); ?>
+							<p><?php esc_html_e( 'Your old Oxilay connection is inactive. Its key was not transferred to WordPress. Removing this saved copy leaves your WordPress connectors intact.', 'oxilay' ); ?></p>
+							<button type="submit" class="ox-btn"><?php esc_html_e( 'Remove old Oxilay key', 'oxilay' ); ?></button>
+						</form>
+					<?php endif; ?>
 				<?php else : ?>
 					<p><?php esc_html_e( 'Use an administrator account with editor access on HTTPS or localhost.', 'oxilay' ); ?></p>
 				<?php endif; ?>

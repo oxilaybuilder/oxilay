@@ -56,6 +56,16 @@ function oxilay_clean_page_settings( $input, $defaults ) {
 	if ( $settings['backgroundImage'] && ! wp_attachment_is_image( $settings['backgroundImage'] ) ) {
 		return new WP_Error( 'page_image', 'Choose a valid background image.', array( 'status' => 400 ) );
 	}
+	return oxilay_clean_page_styles( $settings );
+}
+
+/**
+ * Revalidate responsive declarations when reading stored settings too.
+ *
+ * @param array $settings Saved or submitted page settings.
+ * @return array|WP_Error
+ */
+function oxilay_clean_page_styles( $settings ) {
 	$allowed    = array_intersect_key( oxilay_css_properties(), array_flip( array( 'max-width', 'color', 'font-size', 'font-family', 'line-height' ) ) );
 	$appearance = array();
 	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
@@ -67,7 +77,7 @@ function oxilay_clean_page_settings( $input, $defaults ) {
 		}
 	}
 	$settings['appearance'] = $appearance;
-	$spacing                = oxilay_clean_spacing( $settings['spacing'] );
+	$spacing                = oxilay_clean_spacing( $settings['spacing'] ?? array() );
 	if ( is_wp_error( $spacing ) ) {
 		return $spacing;
 	}
@@ -114,7 +124,7 @@ function oxilay_preview_post_fields( $id, $settings ) {
 	add_filter(
 		'the_title',
 		static function ( $title, $post_id ) use ( $id, $settings ) {
-			return (int) $post_id === $id ? $settings['title'] : $title;
+			return (int) $post_id === $id ? esc_html( $settings['title'] ) : $title;
 		},
 		10,
 		2
@@ -122,7 +132,7 @@ function oxilay_preview_post_fields( $id, $settings ) {
 	add_filter(
 		'get_the_excerpt',
 		static function ( $excerpt, $post ) use ( $id, $settings ) {
-			return $post && $post->ID === $id ? $settings['excerpt'] : $excerpt;
+			return $post && $post->ID === $id ? esc_html( $settings['excerpt'] ) : $excerpt;
 		},
 		9,
 		2
@@ -150,7 +160,10 @@ add_action(
 		if ( ! isset( $_POST['oxilay_snapshot'] ) || ! is_string( $_POST['oxilay_snapshot'] ) ) {
 			wp_die( 'Invalid preview data.', '', array( 'response' => 400 ) );
 		}
-		$payload  = json_decode( wp_unslash( $_POST['oxilay_snapshot'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate the decoded document, page and design separately below.
+		$payload = json_decode( wp_unslash( $_POST['oxilay_snapshot'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate the decoded document, page and design separately below.
+		if ( ! is_array( $payload ) ) {
+			wp_die( esc_html__( 'Invalid preview data.', 'oxilay' ), '', array( 'response' => 400 ) );
+		}
 		$document = oxilay_sanitize_document( $payload['document'] ?? null );
 		if ( is_wp_error( $document ) ) {
 			wp_die( 'Invalid preview document.', '', array( 'response' => 400 ) );
@@ -185,7 +198,7 @@ add_action(
 			add_filter(
 				'document_title_parts',
 				static function ( $parts ) use ( $settings ) {
-					$parts['title'] = $settings['title'];
+					$parts['title'] = esc_html( $settings['title'] );
 					return $parts;
 				}
 			);
@@ -226,38 +239,4 @@ add_filter(
 	},
 	10,
 	3
-);
-add_action(
-	'wp_head',
-	static function () {
-		$settings = oxilay_front_page_settings();
-		if ( ! empty( $settings['hideTitle'] ) ) {
-			echo '<style>body.page .entry-header .entry-title,body.page main > .page-header .entry-title{display:none}</style>';
-		}
-		$color = $settings['background'] ?? '';
-		if ( oxilay_valid_css( $color, 'color' ) ) {
-			echo '<style>body.page{background-color:' . esc_html( $color ) . '}</style>';
-		}
-		if ( ! empty( $settings['backgroundImage'] ) ) {
-			$url = wp_get_attachment_image_url( $settings['backgroundImage'], 'full' );
-			if ( $url ) {
-				echo '<style>body.page{background-image:url("' . esc_url( $url ) . '");background-size:cover;background-position:center}</style>';
-			}
-		}
-		$page_rules = array();
-		foreach ( $settings['appearance'] ?? array() as $device => $values ) {
-			if ( isset( $values['max-width'] ) ) {
-				$values['margin-inline'] = 'auto';
-			}
-			$page_rules[ $device ]['root']['normal'] = $values;
-		}
-		if ( $page_rules ) {
-			$selector = 'body.page .oxilay-document[data-document="' . absint( get_queried_object_id() ) . '"]';
-			echo '<style>' . wp_kses( oxilay_block_css( $page_rules, $selector ), array() ) . '</style>';
-		}
-		if ( ! empty( $settings['spacing'] ) ) {
-			echo '<style>' . wp_kses( oxilay_spacing_css( $settings['spacing'], 'body.page' ), array() ) . '</style>';
-		}
-	},
-	100
 );

@@ -319,6 +319,10 @@ window.OxilayFonts = ( () => {
 			item.id = id + '-' + options().length;
 			item.setAttribute( 'role', 'option' );
 			item.dataset.family = text;
+			if ( origin === 'Google' ) {
+				item.title =
+					'Selecting this family loads fonts from Google in the editor and on pages that use it.';
+			}
 			item.setAttribute( 'aria-selected', String( face === saved ) );
 			item.dataset.face = face;
 			item.textContent = text + ' ';

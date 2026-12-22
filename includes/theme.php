@@ -50,10 +50,10 @@ add_action(
  */
 function oxilay_locations() {
 	return array(
-		'header' => 'Header',
-		'footer' => 'Footer',
-		'single' => 'Single Post',
-		'404'    => '404 Page',
+		'header' => __( 'Header', 'oxilay' ),
+		'footer' => __( 'Footer', 'oxilay' ),
+		'single' => __( 'Single Post', 'oxilay' ),
+		'404'    => __( '404 Page', 'oxilay' ),
 	);
 }
 add_action(

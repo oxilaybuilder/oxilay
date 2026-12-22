@@ -5,6 +5,15 @@
 		return;
 	}
 	const cfg = oxilayConfig;
+	const panelLabels = {
+		Elements: window.wp.i18n.__( 'Elements', 'oxilay' ),
+		Structure: window.wp.i18n.__( 'Structure', 'oxilay' ),
+		'Site Settings': window.wp.i18n.__( 'Site Settings', 'oxilay' ),
+		'Page Settings': window.wp.i18n.__( 'Page Settings', 'oxilay' ),
+		'User Preferences': window.wp.i18n.__( 'User Preferences', 'oxilay' ),
+		History: window.wp.i18n.__( 'History', 'oxilay' ),
+		Conditions: window.wp.i18n.__( 'Conditions', 'oxilay' ),
+	};
 	const {
 		el,
 		icon,
@@ -95,7 +104,9 @@
 				class: 'oxilay-status',
 				role: 'status',
 			},
-			model.hasDraft ? 'Draft saved' : 'All changes saved'
+			model.hasDraft
+				? 'Draft saved'
+				: window.wp.i18n.__( 'All changes saved', 'oxilay' )
 		);
 		const toolbar = el( 'header', {
 			class: 'oxilay-toolbar',
@@ -140,7 +151,7 @@
 			dirty = true;
 			serial++;
 			scheduleRecovery();
-			notify( 'Unsaved changes' );
+			notify( window.wp.i18n.__( 'Unsaved changes', 'oxilay' ) );
 			toolbar.querySelector( '.oxilay-primary' ).disabled = saving;
 			const discard = toolbar.querySelector( '[data-discard]' );
 			if ( discard ) {
@@ -322,6 +333,7 @@
 			side.querySelector( 'input[type=search]' ).focus();
 		}
 		function togglePreview() {
+			closeMenu();
 			if ( canvas ) {
 				applyPalette( canvas );
 			}
@@ -366,6 +378,7 @@
 				'aria-label': 'Editor actions',
 			} );
 			function action( name, symbol, run ) {
+				const caption = panelLabels[ name ] || name;
 				const item =
 					typeof run === 'string'
 						? el(
@@ -373,9 +386,9 @@
 								{
 									href: run,
 								},
-								name
+								caption
 						  )
-						: button( name, run );
+						: button( caption, run );
 				item.prepend( icon( symbol ) );
 				if ( typeof run === 'function' ) {
 					item.dataset.action = name;
@@ -688,6 +701,12 @@
 		}
 		window.addEventListener( 'focus', syncEye );
 		function updateToolbar() {
+			// Autosave can finish while a designer is using the menu.
+			const openBrand = toolbar.querySelector(
+				'.oxilay-brand-menu[open]'
+			);
+			const active = toolbar.ownerDocument.activeElement;
+			const focusedItem = openBrand?.contains( active ) ? active : null;
 			const devices = el( 'div', {
 				class: 'oxilay-segment',
 				'aria-label': 'Device preview',
@@ -714,7 +733,7 @@
 				{
 					class: 'oxilay-tools',
 				},
-				brandMenu(),
+				openBrand || brandMenu(),
 				el( 'span', {
 					class: 'oxilay-separator',
 				} ),
@@ -799,6 +818,7 @@
 				),
 				right
 			);
+			focusedItem?.focus( { preventScroll: true } );
 			syncPanelButtons();
 		}
 		const recovery = new OxilayRecovery( cfg );
@@ -1699,6 +1719,7 @@
 		function renderShell( element, html ) {
 			const tpl = element.ownerDocument.createElement( 'template' );
 			tpl.innerHTML = html;
+			window.Oxilay.mountStyles( tpl.content );
 			const next = tpl.content.firstElementChild;
 			if ( next.dataset.widget === 'tabs' ) {
 				// Reuse rendered panel subtrees, including in-flight descendant edits.
@@ -1822,6 +1843,7 @@
 						const template =
 							target.ownerDocument.createElement( 'template' );
 						template.innerHTML = result.html;
+						window.Oxilay.mountStyles( template.content );
 						const query = ':scope > style[data-oxilay-style]';
 						const original = target.querySelector( query ),
 							next =
@@ -1832,7 +1854,7 @@
 							if ( original ) {
 								original.replaceWith( next );
 							} else {
-								target.prepend( next );
+								window.Oxilay.insertOverride( target, next );
 							}
 						} else {
 							original?.remove();
@@ -4603,7 +4625,12 @@
 					siteDirty = false;
 					checkpoint();
 					notify(
-						dirty ? 'Unsaved changes' : 'Site changes discarded'
+						dirty
+							? window.wp.i18n.__( 'Unsaved changes', 'oxilay' )
+							: window.wp.i18n.__(
+									'Site changes discarded',
+									'oxilay'
+							  )
 					);
 					reloadCanvas();
 					sidebar();
@@ -4664,9 +4691,15 @@
 				if ( siteDirty ) {
 					status.textContent = 'Site changes pending';
 				} else if ( dirty ) {
-					status.textContent = 'Unsaved changes';
+					status.textContent = window.wp.i18n.__(
+						'Unsaved changes',
+						'oxilay'
+					);
 				} else {
-					status.textContent = 'All changes saved';
+					status.textContent = window.wp.i18n.__(
+						'All changes saved',
+						'oxilay'
+					);
 				}
 				if (
 					canvas &&
@@ -5239,13 +5272,24 @@
 			side.dataset.view = view;
 			side.dataset.panel = panel;
 			const title =
-				panel === 'Edit' ? 'Edit ' + widgetLabel( node ) : panel;
+				panel === 'Edit'
+					? window.wp.i18n.sprintf(
+							/* translators: %s: widget name. */ window.wp.i18n.__(
+								'Edit %s',
+								'oxilay'
+							),
+							widgetLabel( node )
+					  )
+					: panelLabels[ panel ] || panel;
 			let eyebrow;
 			if ( panel === 'Elements' ) {
 				if ( model.location ) {
-					eyebrow = 'Build your template';
+					eyebrow = window.wp.i18n.__(
+						'Build your template',
+						'oxilay'
+					);
 				} else {
-					eyebrow = 'Build your page';
+					eyebrow = window.wp.i18n.__( 'Build your page', 'oxilay' );
 				}
 			} else {
 				eyebrow = '';
@@ -6902,6 +6946,7 @@
 						'This template does not render the editable content. Choose a different page layout or preview article.'
 					);
 				}
+				window.Oxilay.mountStyles( doc );
 				applyPalette( doc );
 				live.syncPage( doc );
 				live.apply( ( tree ) => applyPalette( tree.ownerDocument ) );

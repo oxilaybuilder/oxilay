@@ -216,7 +216,7 @@ foreach ( $builtins as $test_type => $widget ) {
 		);
 		oxilay_design_check( ! is_wp_error( $doc ), 'Clean ' . $test_type );
 		$doc  = oxilay_sanitize_document( json_decode( wp_json_encode( $doc ), true ) );
-		$html = oxilay_render_block( $doc['blocks'][0], 1, 0 );
+		$html = oxilay_render_block( $doc['blocks'][0], 1, 0 ) . implode( '', oxilay_element_styles( $doc['blocks'][0], 1, null ) );
 		oxilay_design_check( strpos( $html, 'data-widget="' . $test_type . '"' ) !== false, 'Render ' . $test_type );
 		if ( ! isset( $input['style'] ) ) {
 			continue;

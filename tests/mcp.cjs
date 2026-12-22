@@ -68,9 +68,13 @@ async function testAssistant( editor, canvas, env ) {
 	await button( 'Send' ).click();
 	await editor
 		.locator( '.oxa-status' )
-		.getByText( /rate or usage limit/ )
+		.getByText( /could not return a usable reply|usage limit/ )
 		.waitFor();
 	assert.equal( await field.inputValue(), 'Test quota' );
+	assert.doesNotMatch(
+		await editor.locator( '#oxa-panel' ).innerText(),
+		/never-echo-provider-data/
+	);
 	await field.fill( 'Suggest a layout' );
 	await button( 'Send' ).click();
 	await editor.locator( '.oxa-reply' ).waitFor();
@@ -367,12 +371,6 @@ async function main() {
 		await page.locator( '#om-create button:enabled' ).waitFor();
 		await btn( 'Light' ).click();
 		const fake = env.OXILAY_API_STUB === '1';
-		if ( fake && ( await page.locator( '#om-disconnect' ).isVisible() ) ) {
-			await page.locator( '#om-disconnect' ).click();
-			await page
-				.locator( '#om-disconnect' )
-				.waitFor( { state: 'hidden' } );
-		}
 		await shot( 'before' );
 		for ( const [ app, property ] of [
 			[ 'Antigravity', 'serverUrl' ],
@@ -388,251 +386,95 @@ async function main() {
 			);
 			assert.equal( oxilay.headers.Authorization, 'Bearer <OXILAY_KEY>' );
 		}
+		await page.locator( '#om-chat' ).waitFor();
+		assert.equal(
+			await page.locator( '#om-api-key, #om-api-url' ).count(),
+			0
+		);
 		if ( fake ) {
-			const select = page.locator( '#om-model' );
-			const test = async ( secret, pattern ) => {
-				await page.fill( '#om-api-key', secret );
-				assert.ok( await select.isHidden() );
-				await page.click( '#om-api-save' );
+			assert.equal(
 				await page
 					.locator( '#om-provider' )
-					.getByText( pattern )
-					.waitFor();
+					.getAttribute( 'data-state' ),
+				'ready'
+			);
+			await page.click( '#om-ai-refresh' );
+			await page.locator( '#om-ask' ).waitFor();
+			await page.locator( '#om-ai-refresh:enabled' ).waitFor();
+			const models = page.locator( '#om-model' );
+			const choose = async ( name ) => {
+				const option = models
+					.locator( 'option' )
+					.filter( { hasText: name } );
+				await models.selectOption(
+					await option.getAttribute( 'value' )
+				);
 			};
-			const choose = async ( id ) => {
-				await select.selectOption( id );
-				await btn( 'Save model' ).click();
-				await page
-					.locator( '#om-provider' )
-					.getByText( /Model saved/ )
-					.waitFor();
-				assert.equal( await page.inputValue( '#om-api-key' ), '' );
+			const result = page.locator( '#om-model-result' );
+			const save = async () => {
+				await page.click( '#om-model-save' );
+				await result.filter( { hasText: 'Model saved' } ).waitFor();
 			};
-			for ( const [ name, id ] of [
-				[ 'OpenAI', 'gpt-test' ],
-				[ 'Claude', 'claude-test' ],
-			] ) {
-				await btn( name ).click();
-				await test( 'test-only-provider-key', /Connected/ );
-				assert.deepEqual(
-					await select.locator( 'option' ).allTextContents(),
-					[ 'Choose a model', id ]
-				);
-			}
-			assert.equal( await page.locator( '#oxa-toggle' ).count(), 0 );
-			await btn( 'OpenAI' ).click();
-			await page.locator( '#om-openai-info' ).waitFor();
-			await test( 'test-only-provider-key', /Connected/ );
-			await choose( 'gpt-test' );
-			await page.click( '#oxa-toggle' );
-			for ( const [ reason, expected, label ] of [
-				[
-					'credit_balance_exhausted',
-					/no credits left/,
-					'API billing',
-				],
-				[
-					'insufficient_quota',
-					/insufficient API quota/,
-					'API billing',
-				],
-				[
-					'project_spend_limit_exceeded',
-					/project reached/,
-					'Project settings',
-				],
-				[
-					'api_key_spend_limit_exceeded',
-					/key reached/,
-					'API key settings',
-				],
-				[
-					'organization_usage_limit_exceeded',
-					/usage limit/,
-					'API limits',
-				],
-				[
-					'organization_spend_limit_exceeded',
-					/organization reached its API spending/,
-					'API limits',
-				],
-				[ 'rate_limit_exceeded', /12 seconds/, 'API limits' ],
-				[ 'slow_down', /12 seconds/, 'API limits' ],
-				[ 'other', /without a specific reason/, 'API billing' ],
-			] ) {
-				await page.fill( '#oxa textarea', reason );
-				const response = page.waitForResponse(
-					( r ) =>
-						r.url().includes( '/assistant' ) && r.status() === 429
-				);
-				await btn( 'Send' ).click();
-				const result = await response;
-				assert.ok(
-					! ( await result.text() ).includes(
-						'never-echo-provider-data'
-					)
-				);
-				await page
-					.locator( '.oxa-status' )
-					.getByText( expected )
-					.waitFor();
-				await page
-					.locator( '.oxa-recovery' )
-					.getByText( label, { exact: true } )
-					.waitFor();
-				assert.equal(
-					await page.inputValue( '#oxa textarea' ),
-					reason
-				);
-			}
-			console.log( 'OpenAI: 9 HTTP 429 fixtures passed' );
-			await page.keyboard.press( 'Escape' );
-			assert.deepEqual(
-				await page.locator( '#om-api [data-url]' ).allTextContents(),
-				[ 'OpenAI', 'Claude', 'Gemini', 'Custom' ]
-			);
-			const customProvider = btn( 'Custom' );
-			await customProvider.click();
-			const localUrl = page.locator( '#om-api-url' );
-			assert.equal( await localUrl.inputValue(), '' );
-			await localUrl.fill( 'http://127.0.0.1:31415' );
-			await page.locator( '#om-freellm-info' ).waitFor();
-			assert.equal(
-				await customProvider.getAttribute( 'aria-pressed' ),
-				'true'
-			);
-			assert.ok( await page.locator( '#om-api-link' ).isHidden() );
-			await test( 'fixture-desktop', /Connected/ );
-			await choose( 'local/chat' );
-			assert.equal(
-				await localUrl.inputValue(),
-				'http://127.0.0.1:31415/v1'
-			);
-			await page.reload();
-			await select.waitFor();
-			assert.equal( await select.inputValue(), 'local/chat' );
-			await page.click( '#oxa-toggle' );
-			await page.fill( '#oxa textarea', 'Test desktop gateway' );
-			await btn( 'Send' ).click();
-			await page
-				.locator( '.oxa-reply' )
-				.getByText( 'Local gateway test passed' )
+			await choose( '/ missing' );
+			await page.click( '#om-model-test' );
+			await result
+				.filter( { hasText: 'could not find the model' } )
 				.waitFor();
-			await page.keyboard.press( 'Escape' );
-			console.log(
-				'FreeLLMAPI Desktop root URL, save, reload and chat passed'
+			assert.doesNotMatch(
+				await result.innerText(),
+				/never-echo-provider-data/
 			);
-			assert.equal(
-				await customProvider.getAttribute( 'aria-pressed' ),
-				'true'
+			await save();
+			await page.reload();
+			assert.match(
+				await models.locator( 'option:checked' ).innerText(),
+				/missing/
 			);
-			await customProvider.click();
-			assert.equal(
-				await localUrl.inputValue(),
-				'http://127.0.0.1:31415/v1'
-			);
-			assert.equal( await select.inputValue(), 'local/chat' );
-			await localUrl.fill( 'http://127.0.0.1:3001/v1' );
-			assert.ok(
-				await page
-					.locator( '#om-api-key' )
-					.evaluate( ( el ) => el.required )
-			);
-			await page.locator( '#om-freellm-info' ).waitFor();
-			assert.equal(
-				await page.inputValue( '#om-api-url' ),
-				'http://127.0.0.1:3001/v1'
-			);
-			for ( const invalid of [
-				'http://example.org/v1',
-				'http://127.0.0.1:3002/v1',
-				'http://127.0.0.1:31415/internal',
-				'http://127.0.0.1:31415/v1?token=no',
-				'http://127.0.0.1:31415@other.example/v1',
-				'http://localhost:3001/v1?token=no',
-				'http://localhost:3001/admin',
-				'http://localhost:3001@elsewhere.test/v1',
-			] ) {
-				await page.fill( '#om-api-url', invalid );
-				await test( 'fixture-unified', /public HTTPS/ );
-			}
-			await page.fill( '#om-api-url', 'http://localhost:3001/v1' );
-			await test( 'fixture-unified', /Connected/ );
-			assert.deepEqual(
-				await select.locator( 'option' ).allTextContents(),
-				[ 'Choose a model', 'local/chat' ]
-			);
-			await choose( 'local/chat' );
-			await page.click( '#oxa-toggle' );
+			const prompts = [];
+			const record = ( request ) => {
+				if (
+					request.method() === 'POST' &&
+					request.url().includes( 'assistant' )
+				) {
+					const body = request.postDataJSON();
+					if ( body.action === 'ask' ) prompts.push( body );
+				}
+			};
+			page.on( 'request', record );
+			await page.click( '#om-ask' );
+			await page.fill( '#oxa textarea', 'Design an intro' );
+			await btn( 'Send' ).click();
+			const retry = page.locator( '.oxa-retry select' );
+			await retry.waitFor();
+			assert.equal( prompts.length, 1 );
+			assert.ok( await btn( 'Retry once' ).isDisabled() );
+			await retry.selectOption( { index: 1 } );
+			assert.equal( prompts.length, 1 );
+			await btn( 'Retry once' ).click();
+			await page.locator( '.oxa-card' ).first().waitFor();
+			assert.equal( prompts.length, 2 );
+			assert.equal( prompts[ 1 ].prompt, prompts[ 0 ].prompt );
+			assert.ok( prompts[ 1 ].retryModel );
+			page.off( 'request', record );
 			await btn( 'Clear chat' ).click();
-			await page.fill( '#oxa textarea', 'Check local chat' );
-			await btn( 'Send' ).click();
-			await page
-				.locator( '.oxa-reply' )
-				.getByText( 'Local gateway test passed' )
-				.waitFor();
 			await page.keyboard.press( 'Escape' );
-			console.log(
-				'FreeLLMAPI via Custom, alias, available models, chat and HTTP restrictions passed'
+			assert.match(
+				await models.locator( 'option:checked' ).innerText(),
+				/missing/
 			);
-			await btn( 'Gemini' ).click();
-			assert.ok( await page.locator( '#om-openai-info' ).isHidden() );
-			assert.ok( await page.locator( '#om-freellm-info' ).isHidden() );
-			await test( 'fixture-invalid', /Gemini rejected/ );
-			await test( 'fixture-timeout', /did not respond in time/ );
-			await test( 'fixture-gemini', /Connected/ );
-			assert.deepEqual(
-				await select.locator( 'option' ).allTextContents(),
-				[ 'Choose a model', 'gemini-4-hydrogen', 'gemini-fast' ]
-			);
-			assert.ok( await btn( 'Save model' ).isDisabled() );
-			await choose( 'gemini-fast' );
+			await choose( '/ test' );
+			await page.click( '#om-model-test' );
+			await result.filter( { hasText: 'Test passed' } ).waitFor();
+			await save();
 			await page.reload();
-			await select.waitFor();
-			assert.equal( await select.inputValue(), 'gemini-fast' );
-			assert.ok(
-				! ( await page.content() ).includes( 'fixture-gemini' )
+			assert.match(
+				await models.locator( 'option:checked' ).innerText(),
+				/\/ test/
 			);
-			await btn( 'Refresh models' ).click();
-			await page
-				.locator( '#om-provider' )
-				.getByText( /current model/ )
-				.waitFor();
-			await choose( 'gemini-4-hydrogen' );
-			await page.click( '.ox-brand #oxa-toggle' );
-			assert.equal( await page.locator( '#oxa nav' ).count(), 0 );
-			await page.fill( '#oxa textarea', 'Buka Theme Builder' );
-			await btn( 'Send' ).click();
-			await page
-				.locator( '#oxa a[href*="oxilay-theme-builder"]' )
-				.waitFor();
-			await page.fill( '#oxa textarea', 'Slow' );
-			await btn( 'Send' ).click();
-			await page.locator( '.oxa-recovery' ).waitFor();
-			assert.equal( await page.inputValue( '#oxa textarea' ), 'Slow' );
-			await page.fill( '#oxa textarea', 'Busy' );
-			await btn( 'Send' ).click();
-			await page
-				.locator( '.oxa-status' )
-				.getByText( /HTTP 503/ )
-				.waitFor();
-			assert.equal( await page.inputValue( '#oxa textarea' ), 'Busy' );
-			assert.ok( ! ( await page.content() ).includes( 'do-not-echo' ) );
-			await page.fill( '#oxa textarea', 'Hello' );
-			await btn( 'Send' ).click();
-			await page
-				.locator( '.oxa-reply' )
-				.getByText( 'Gemini fixture reply', { exact: true } )
-				.waitFor();
-			await page.keyboard.press( 'Escape' );
-			await btn( 'Custom' ).click();
-			await page.fill(
-				'#om-api-url',
-				'https://api.example.invalid/v1/chat/completions'
+			await shot( 'model-select' );
+			console.log(
+				'Model test, saved selection, controlled 404 and one explicit fallback passed'
 			);
-			await test( 'oxm_' + 'a'.repeat( 64 ), /Paste a provider/ );
-			await test( 'test-only-provider-key', /Connected/ );
-			await choose( 'mock-model' );
 			await page.click( '#om-ask' );
 			await page.fill( '#oxa textarea', 'Missing first section' );
 			await btn( 'Send' ).click();
@@ -711,22 +553,12 @@ async function main() {
 			await page.fill( '#oxa textarea', 'Hi' );
 			assert.ok( await btn( 'Send' ).isEnabled() );
 			await page.keyboard.press( 'Escape' );
-			await test( 'incorrect-provider-key', /401/ );
 			await page.reload();
-			assert.ok(
-				! ( await page.content() ).includes( 'test-only-provider-key' )
-			);
-			assert.equal(
-				await page.inputValue( '#om-api-url' ),
-				'https://api.example.invalid/v1'
-			);
-			assert.ok( await page.locator( '#om-ask' ).isVisible() );
 		}
 		assert.equal(
 			await page.locator( '#om-brief, [data-prompt], #om-start' ).count(),
 			0
 		);
-		await page.locator( '#om-chat' ).waitFor();
 		await btn( 'Codex' ).click();
 		assert.match(
 			await page.locator( '#om-config' ).textContent(),
@@ -1082,10 +914,10 @@ async function main() {
 					);
 				assert.equal(
 					( await api( { action: 'ask', prompt: 'test' } ) ).status(),
-					409
+					assistant.provider.revision ? 409 : 503
 				);
-				assert.doesNotMatch(
-					await page.locator( 'body' ).innerText(),
+				assert.match(
+					await page.locator( '#om-chat' ).innerText(),
 					/WordPress AI/
 				);
 				await page.locator( '#om-check summary' ).click();
@@ -1158,14 +990,6 @@ async function main() {
 			assert.equal( ( await rpc( headers ) ).status, 401 );
 			console.log( scope, 'scope and revoke passed' );
 		}
-		if ( fake ) {
-			await page.click( '#om-disconnect' );
-			await page
-				.locator( '#om-disconnect' )
-				.waitFor( { state: 'hidden' } );
-		}
-		if ( fake )
-			assert.equal( await page.locator( '#oxa-toggle' ).count(), 0 );
 		assert.deepEqual( errors, [] );
 	} finally {
 		await browser.close();

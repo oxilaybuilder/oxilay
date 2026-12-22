@@ -273,11 +273,11 @@ assert.equal( OXILAY_DESIGN_TEST, '1' );
 			),
 			'0.4s'
 		);
-		assert.ok(
-			( await wrapper.locator( 'style' ).first().textContent() ).includes(
-				'translateX(5%)'
-			)
-		);
+		assert.equal( await wrapper.locator( 'style' ).count(), 0 );
+		const pageStyles = await visitor
+			.locator( '#oxilay-front-inline-css' )
+			.textContent();
+		assert.ok( pageStyles.includes( 'translateX(5%)' ) );
 		const sizes = await visitor
 			.getByText( 'Columns and type', { exact: true } )
 			.evaluate( ( e ) => {

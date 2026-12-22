@@ -23,7 +23,7 @@ if ( ! $oxilay_block_theme && ! $oxilay_header ) {
 	<?php
 	wp_body_open();
 	if ( $oxilay_header ) {
-		echo $oxilay_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderers escape individual fields and emit trusted widget markup including styles.
+		echo $oxilay_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderers escape individual fields and emit trusted widget markup including SVG, forms and block directives.
 	}
 }
 if ( $oxilay_body ) {
@@ -49,7 +49,7 @@ if ( ! $oxilay_block_theme && ! $oxilay_footer ) {
 	get_footer();
 } else {
 	if ( $oxilay_footer ) {
-		echo $oxilay_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderers escape individual fields and emit trusted widget markup including styles.
+		echo $oxilay_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderers escape individual fields and emit trusted widget markup including SVG, forms and block directives.
 	}
 	wp_footer();
 	echo '</body></html>';

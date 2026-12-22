@@ -140,29 +140,7 @@ function oxilay_builtin_controls() {
 			},
 		),
 		'rich'        => array(
-			'sanitize' => static function ( $v ) {
-				return wp_kses(
-					is_string( $v ) ? $v : '',
-					array(
-						'p'          => array(),
-						'div'        => array(),
-						'br'         => array(),
-						'b'          => array(),
-						'strong'     => array(),
-						'i'          => array(),
-						'em'         => array(),
-						'ul'         => array(),
-						'ol'         => array(),
-						'li'         => array(),
-						'blockquote' => array(),
-						'u'          => array(),
-						'a'          => array(
-							'href'  => true,
-							'title' => true,
-						),
-					)
-				);
-			},
+			'sanitize' => 'oxilay_rich_text',
 		),
 	);
 }
@@ -268,4 +246,35 @@ function oxilay_widget_control_css( $fields, $props, $wrapper ) {
 		}
 	}
 	return $output['desktop'] . ( $output['tablet'] ? '@media(max-width:1024px){' . $output['tablet'] . '}' : '' ) . ( $output['mobile'] ? '@media(max-width:767px){' . $output['mobile'] . '}' : '' );
+}
+
+
+/**
+ * Enforce the rich text format on input and at the HTML output boundary.
+ *
+ * @param mixed $v Rich text.
+ * @return string
+ */
+function oxilay_rich_text( $v ) {
+	return wp_kses(
+		is_string( $v ) ? $v : '',
+		array(
+			'p'          => array(),
+			'div'        => array(),
+			'br'         => array(),
+			'b'          => array(),
+			'strong'     => array(),
+			'i'          => array(),
+			'em'         => array(),
+			'ul'         => array(),
+			'ol'         => array(),
+			'li'         => array(),
+			'blockquote' => array(),
+			'u'          => array(),
+			'a'          => array(
+				'href'  => true,
+				'title' => true,
+			),
+		)
+	);
 }

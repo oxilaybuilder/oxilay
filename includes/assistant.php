@@ -33,8 +33,8 @@ function oxilay_assistant_enqueue() {
 		return;
 	}
 	$key = oxilay_assistant_identity();
-	wp_enqueue_style( 'oxilay-assistant', oxilay_asset_url( 'assets/css/assistant.css' ), array( 'dashicons' ), OXILAY_VERSION );
-	wp_enqueue_script( 'oxilay-assistant', oxilay_asset_url( 'assets/js/assistant.js' ), array( 'wp-i18n' ), OXILAY_VERSION, true );
+	wp_enqueue_style( 'oxilay-assistant', oxilay_asset_url( 'assets/css/assistant.css' ), array( 'dashicons' ), OXILAY_VERSION . '-ai2' );
+	wp_enqueue_script( 'oxilay-assistant', oxilay_asset_url( 'assets/js/assistant.js' ), array( 'wp-i18n' ), OXILAY_VERSION . '-ai2', true );
 	wp_set_script_translations( 'oxilay-assistant', 'oxilay' );
 	wp_localize_script(
 		'oxilay-assistant',
@@ -44,8 +44,9 @@ function oxilay_assistant_enqueue() {
 			'nonce'     => wp_create_nonce( 'wp_rest' ),
 			'locations' => oxilay_assistant_locations(),
 			'session'   => $key['session'],
-			'setup'     => oxilay_dashboard_url( 'oxilay-mcp' ) . '#om-chat',
-			'provider'  => oxilay_provider_public( oxilay_provider_profile() ),
+			'setup'     => function_exists( 'wp_ai_client_prompt' ) ? admin_url( 'options-connectors.php' ) : oxilay_dashboard_url( 'oxilay-mcp' ) . '#om-chat',
+			'provider'  => oxilay_ai_status(),
+			'modelsUrl' => oxilay_dashboard_url( 'oxilay-mcp' ) . '#om-chat',
 		)
 	);
 }
@@ -167,10 +168,26 @@ function oxilay_assistant_request( $request ) {
 	}
 	$template = ! empty( $data['template'] );
 	if ( 'settings' === $action ) {
-		return array( 'provider' => oxilay_provider_public( oxilay_provider_profile() ) );
+		return array( 'provider' => oxilay_ai_status() );
 	}
-	if ( in_array( $action, array( 'models', 'save', 'disconnect' ), true ) ) {
-		return oxilay_provider_manage( $data );
+	if ( in_array( $action, array( 'test_model', 'save_model' ), true ) ) {
+		$status = oxilay_ai_status();
+		$choice = $data['model'] ?? null;
+		if ( ! $status['revision'] || ( $data['revision'] ?? '' ) !== $status['revision'] ) {
+			return new WP_Error( 'provider_changed', __( 'Check availability again before selecting a model.', 'oxilay' ), array( 'status' => 409 ) );
+		}
+		if ( ! is_string( $choice ) || ( '' !== $choice && ! isset( $status['models'][ $choice ] ) ) ) {
+			return new WP_Error( 'ai_model', __( 'Select a model listed by WordPress.', 'oxilay' ), array( 'status' => 422 ) );
+		}
+		if ( 'test_model' === $action ) {
+			$reply = oxilay_ai_generate( 'Reply OK', '', '', $status['models'][ $choice ] ?? array() );
+			return is_wp_error( $reply ) ? $reply : array( 'success' => true );
+		}
+		$meta = oxilay_preference_prefix() . 'ai_model';
+		if ( $choice !== $status['selected'] && ! update_user_meta( get_current_user_id(), $meta, $choice ) ) {
+			return new WP_Error( 'ai_save', __( 'Unable to save this model. Refresh and try again.', 'oxilay' ), array( 'status' => 500 ) );
+		}
+		return array( 'provider' => oxilay_ai_preference( $status, $choice ) );
 	}
 	if ( 'ask' === $action ) {
 		$prompt = $data['prompt'] ?? '';
@@ -178,13 +195,12 @@ function oxilay_assistant_request( $request ) {
 		if ( ! is_string( $prompt ) || ! trim( $prompt ) || strlen( $prompt ) > 60000 || ! is_string( $image ) || ( $image && ! preg_match( '#^data:image/jpeg;base64,/9j/[a-zA-Z0-9+/=]+$#D', $image ) ) ) {
 			return $bad;
 		}
-		$profile = oxilay_provider_profile();
-		if ( empty( $profile['revision'] ) || ( $data['revision'] ?? '' ) !== $profile['revision'] ) {
-			return new WP_Error( 'provider_changed', __( 'Check the connection in AI & MCP, then reopen Assistant.', 'oxilay' ), array( 'status' => 409 ) );
+		$status = oxilay_ai_status();
+		if ( 'ready' !== $status['state'] ) {
+			return new WP_Error( 'ai_unavailable', $status['message'], array( 'status' => 503 ) );
 		}
-		$secret = oxilay_provider_open( $profile );
-		if ( ! $secret ) {
-			return new WP_Error( 'provider_key', __( 'Save your API key again in AI & MCP.', 'oxilay' ), array( 'status' => 409 ) );
+		if ( ( $data['revision'] ?? '' ) !== $status['revision'] ) {
+			return new WP_Error( 'provider_changed', __( 'Reopen Assistant to refresh the WordPress AI connection.', 'oxilay' ), array( 'status' => 409 ) );
 		}
 		$previous = $data['previousBlocks'] ?? array();
 		if ( ! is_array( $previous ) || ( $previous && ( $template || $image || is_wp_error( oxilay_mcp_layout( $previous ) ) ) ) ) {
@@ -196,7 +212,14 @@ function oxilay_assistant_request( $request ) {
 				return is_wp_error( $local ) ? $local : array( 'local' => true ) + $local;
 			}
 		}
-		$answer = oxilay_provider_run( $profile, $secret, $prompt, oxilay_assistant_instruction( $key ), $image );
+		$choice = $status['selected'];
+		if ( isset( $data['retryModel'] ) ) {
+			$choice = $data['retryModel'];
+			if ( ! is_string( $choice ) || ! isset( $status['models'][ $choice ] ) || $choice === $status['selected'] ) {
+				return new WP_Error( 'ai_model', __( 'Select another available model to retry.', 'oxilay' ), array( 'status' => 422 ) );
+			}
+		}
+		$answer = oxilay_ai_generate( $prompt, oxilay_assistant_instruction( $key ), $image, $status['models'][ $choice ] ?? array() );
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}

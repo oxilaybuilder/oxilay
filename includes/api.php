@@ -259,7 +259,7 @@ function oxilay_rest_render( $request ) {
 	}
 	$html = '';
 	foreach ( $doc['blocks'] as $b ) {
-		$html .= oxilay_render_block( $b, $id, $context, $design );
+		$html .= oxilay_render_block( $b, $id, $context, $design, true );
 	}
 	return array( 'html' => $html );
 }

@@ -185,6 +185,8 @@ add_filter(
 	2
 );
 $html = oxilay_render_block( $node, 8, 0 );
+oxilay_expect( false === strpos( $html, '<style' ) && false === strpos( $html, 'data-oxilay-user-css' ), 'No private style data on public nodes' );
+$html .= implode( '', oxilay_element_styles( $node, 8, null ) );
 foreach ( array(
 	'Hello filtered',
 	'@media(max-width:767px)',
@@ -205,7 +207,7 @@ $doc                  = oxilay_sanitize_document(
 		'blocks'  => array( $raw ),
 	)
 );
-oxilay_expect( strpos( oxilay_render_block( $doc['blocks'][0], 8, 0 ), 'color:#224466' ) === false, 'Condition suppresses CSS' );
+oxilay_expect( strpos( implode( '', oxilay_element_styles( $doc['blocks'][0], 8, null ) ), 'color:#224466' ) === false, 'Condition suppresses CSS' );
 $raw['type'] = 'test-inactive';
 $doc         = oxilay_sanitize_document(
 	array(

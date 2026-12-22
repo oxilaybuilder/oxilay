@@ -46,9 +46,6 @@ function oxilay_media_collection( $type, $props, $size ) {
 	if ( ! $carousel || $count < 2 ) {
 		return $html;
 	}
-	if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
-		wp_enqueue_script( 'oxilay-swiper' );
-	}
 	$delay = $props['autoplay'] ? max( 2, min( 60, absint( $props['interval'] ) ) ) : 0;
 	$dots  = '';
 	if ( $props['dots'] ) {
@@ -128,7 +125,7 @@ function oxilay_widget_html( $type, $p, $post_id, $panels = array() ) {
 			$text = esc_html( $p['text'] );
 			return "<$tag data-part=\"title\">" . ( $url ? '<a ' . $link . '>' . $text . '</a>' : $text ) . "</$tag>";
 		case 'text':
-			return '<div data-part="body">' . $p['text'] . '</div>';
+			return '<div data-part="body">' . oxilay_rich_text( $p['text'] ) . '</div>';
 		case 'button':
 			$text = esc_html( $p['text'] );
 			$gap  = $p['icon'] ? ' style="gap:' . absint( $p['iconGap'] ) . 'px"' : '';
@@ -479,9 +476,10 @@ function oxilay_container_widths( $style ) {
  * @param int        $owner Owning document identifier.
  * @param int        $context Dynamic post identifier.
  * @param array|null $design Site settings, or null to resolve automatically.
+ * @param bool       $editing Include private editor style data.
  * @return string
  */
-function oxilay_render_block( $b, $owner, $context, $design = null ) {
+function oxilay_render_block( $b, $owner, $context, $design = null, $editing = false ) {
 	$type   = $b['type'];
 	$key    = absint( $owner ) . '-' . $b['id'];
 	$widget = oxilay_elements_manager()->get( $type );
@@ -489,33 +487,21 @@ function oxilay_render_block( $b, $owner, $context, $design = null ) {
 		return oxilay_preview_request() || ( defined( 'REST_REQUEST' ) && REST_REQUEST )
 			? '<div class="oxilay-element" data-oxilay-node="' . esc_attr( $b['id'] ) . '" data-widget="' . esc_attr( $type ) . '">Unavailable widget: ' . esc_html( $type ) . '</div>' : '';
 	}
-	$selector = '.oxilay-document .oxilay-element[data-oxilay-key="' . $key . '"]';
-	$css      = oxilay_widget_control_css( $widget->definition()['fields'], (array) $b['props'], $selector );
-	if ( 'gallery' === $type ) {
-		$props   = (array) $b['props'];
-		$columns = absint( $props['columns'] );
-		$css    .= $selector . '{gap:' . absint( $props['gap'] ) . 'px;' . ( $columns ? 'grid-template-columns:repeat(' . $columns . ',minmax(0,1fr));' : '' ) . '}';
+	$attributes = '';
+	if ( $editing ) {
+		list( $css, $user_css ) = oxilay_element_styles( $b, $owner, $design );
+		$attributes             = ( $css ? ' data-oxilay-base-css="' . esc_attr( $css ) . '"' : '' )
+			. ( $user_css ? ' data-oxilay-user-css="' . esc_attr( $user_css ) . '"' : '' );
 	}
-	if ( in_array( $type, array( 'gallery', 'carousel' ), true ) ) {
-		$ratio = ( (array) $b['props'] )['ratio'] ?? 'Original';
-		if ( 'Original' !== $ratio ) {
-			$css .= $selector . ' [data-slide] img{width:100%;aspect-ratio:' . str_replace( ':', '/', $ratio ) . ';object-fit:cover}';
-		}
-	}
-	$style = oxilay_resolve_presets( $b['style'], $design );
-	if ( 'container' === $type ) {
-		$style = oxilay_container_widths( $style );
-	}
-	$user_css = oxilay_block_css( $style, $selector . ( 'tabs' === $type ? '[data-widget="tabs"]' : '' ), $type );
-	$inner    = '';
+	$inner = '';
 	if ( 'container' === $type ) {
 		foreach ( $b['children'] as $child ) {
-			$inner .= oxilay_render_block( $child, $owner, $context, $design );
+			$inner .= oxilay_render_block( $child, $owner, $context, $design, $editing );
 		}
 	} elseif ( 'tabs' === $type ) {
 		$panels = array();
 		foreach ( $b['children'] ?? array() as $child ) {
-			$panels[] = oxilay_render_block( $child, $owner, $context, $design );
+			$panels[] = oxilay_render_block( $child, $owner, $context, $design, $editing );
 		}
 		$b['props']                   = (array) $b['props'];
 		$b['props']['_oxilay_panels'] = $panels;
@@ -529,7 +515,7 @@ function oxilay_render_block( $b, $owner, $context, $design = null ) {
 	if ( 'tabs' === $type ) {
 		$motion .= ' data-initial="' . absint( $props['initial'] ) . '"';
 	}
-	return '<div' . $motion . ' data-oxilay-node="' . esc_attr( $b['id'] ) . '" data-oxilay-key="' . esc_attr( $key ) . '" data-widget="' . esc_attr( $type ) . '" class="oxilay-element ' . esc_attr( $b['className'] ) . '"' . ( $b['cssId'] ? ' id="' . esc_attr( $b['cssId'] ) . '"' : '' ) . '>' . ( $css ? '<style>' . $css . '</style>' : '' ) . ( $user_css ? '<style data-oxilay-style>' . $user_css . '</style>' : '' ) . $inner . '</div>';
+	return '<div' . $motion . ' data-oxilay-node="' . esc_attr( $b['id'] ) . '" data-oxilay-key="' . esc_attr( $key ) . '" data-widget="' . esc_attr( $type ) . '" class="oxilay-element ' . esc_attr( $b['className'] ) . '"' . ( $b['cssId'] ? ' id="' . esc_attr( $b['cssId'] ) . '"' : '' ) . $attributes . '>' . $inner . '</div>';
 }
 
 /**
@@ -546,29 +532,10 @@ function oxilay_render_document( $id, $context = 0 ) {
 	if ( is_wp_error( $doc ) ) {
 		return '';
 	}
-	$html = '';
-	if ( oxilay_meta( $id, '_oxilay_location' ) ) {
-		$settings = $editing ? $preview['settings'] : oxilay_page_settings( $id );
-		$scope    = '.oxilay-document[data-document="' . absint( $id ) . '"]';
-		$styles   = array();
-		foreach ( $settings['appearance'] ?? array() as $device => $values ) {
-			$styles[ $device ]['root']['normal'] = $values;
-		}
-		if ( ! empty( $settings['background'] ) ) {
-			$styles['desktop']['root']['normal']['background-color'] = $settings['background'];
-		}
-		if ( ! empty( $settings['backgroundImage'] ) ) {
-			$styles['desktop']['root']['normal']['background-image'] = 'media:' . absint( $settings['backgroundImage'] );
-		}
-		if ( 'full' === ( $settings['layout'] ?? '' ) ) {
-			$styles['desktop']['root']['normal']['max-width'] = 'none';
-		}
-		$css  = oxilay_block_css( $styles, $scope ) . oxilay_spacing_css( $settings['spacing'] ?? array(), $scope );
-		$html = $css ? '<style>' . wp_kses( $css, array() ) . '</style>' : '';
-	}
+	$html   = '';
 	$design = $preview['design'] ?? oxilay_design_values();
 	foreach ( $doc['blocks'] as $block ) {
-		$html .= oxilay_render_block( $block, $id, $context, $design );
+		$html .= oxilay_render_block( $block, $id, $context, $design, $editing );
 	}
 	return '<div class="oxilay-document"' . ( $editing ? ' id="oxilay-root"' : '' ) . ' data-document="' . intval( $id ) . '">' . $html . '</div>';
 }

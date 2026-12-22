@@ -167,6 +167,11 @@ body:has(:is(#oxilay-admin, #oxilay-editor)[data-theme="dark"]) #oxa {
 }
 
 #oxa header a {
+	max-width: 170px;
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: 12px;
 	color: var(--oa-sub);
 	text-decoration: none;
@@ -437,6 +442,10 @@ body:has(:is(#oxilay-admin, #oxilay-editor)[data-theme="dark"]) #oxa {
 	background: var(--oa-soft);
 }
 
+#oxa .oxa-recovery a {
+	display: block;
+}
+
 #oxa header a:hover {
 	text-decoration: underline;
 }
@@ -538,4 +547,27 @@ body:has(:is(#oxilay-admin, #oxilay-editor)[data-theme="dark"]) #oxa {
 	body:has(:is(#oxilay-editor, #oxilay-admin)) #oxa {
 		--oa-top: 8px;
 	}
+}
+
+#oxa .oxa-retry {
+	display: grid;
+	gap: 6px;
+	margin: 6px 0;
+}
+
+#oxa .oxa-retry select {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	background-color: var(--oa-paper);
+	color: var(--oa-ink);
+	border: 1px solid var(--oa-line);
+	border-radius: 5px;
+	padding: 4px 8px;
+	font: inherit;
+}
+
+#oxa .oxa-recovery {
+	max-height: 31vh;
+	overflow: auto;
 }

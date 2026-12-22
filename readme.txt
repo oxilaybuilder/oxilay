@@ -1,9 +1,10 @@
 === Oxilay ===
+Contributors: dacsora
 Tags: page builder, theme builder, responsive, visual editor, flexbox
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +28,7 @@ Back up your database and files and test updates on a staging copy before using 
 In Oxilay > AI & MCP, choose either connection or use both.
 
 * External agent. Copy the MCP server URL. Create an access key, save it privately and paste it in your agent’s bearer token field. For a manual HTTP header use Authorization with the value Bearer followed by a space and the key. See Connection guide for Codex, Antigravity, Claude Code, Claude Desktop, Cursor and VS Code. Add one server per site. Verify with oxilay_site. The guided Codex and Cursor installers can store a key in plain text in your personal file or reference an environment variable. Never commit a secret to a project.
-* Assistant. Select a provider, confirm its HTTPS API URL, paste a provider API key and choose Connect. Select a chat model from your provider and choose Save model. Open Assistant in the header to ask questions, find pages and templates, or create and revise drafts without leaving WordPress. Custom services without a model list require a model ID. Review and publish changes yourself. Requires PHP Sodium to store the key and HTTPS outside local loopback.
+* Assistant (optional, WordPress 7.0+). As an administrator, open Settings → Connectors, install or enable a compatible AI provider and configure it there. In Oxilay → AI & MCP choose Check availability. Select a text model, use Test connection, then Save model. WordPress default lets the AI Client choose. Use Assistant in the header to ask questions or draft pages and templates. Review and publish changes yourself. Requires HTTPS outside local loopback.
 
 == Installation ==
 
@@ -51,7 +52,7 @@ Keep a copy of the previous plugin ZIP and back up the database and files togeth
 
 = Can I avoid sending data to external services? =
 
-Leave Assistant and MCP disconnected, choose locally bundled fonts and use local media instead of external embeds. Disconnect removes the current administrator's saved provider key. Revoke the separate MCP key in AI & MCP to stop an agent.
+Leave AI providers unconfigured under Settings → Connectors, keep MCP disabled, choose locally bundled fonts and use local media instead of external embeds. Manage existing AI connections in WordPress. Revoke the separate MCP key in AI & MCP to stop an agent.
 
 == Screenshots ==
 
@@ -60,7 +61,15 @@ Leave Assistant and MCP disconnected, choose locally bundled fonts and use local
 3. Browse the page hierarchy in Structure.
 4. Manage shared light and dark palettes in Site Settings.
 
+== Privacy and removal ==
+
+WordPress personal data tools export non-secret editor preferences and integration details. Erasing these settings removes any legacy Oxilay AI key for this user and any MCP access they own. Manage current AI credentials separately in WordPress. Revocation cannot remove credentials copied into an external client.
+
+Deactivation keeps data. Deleting the plugin removes legacy Oxilay AI credentials, MCP keys and last connection activity across the installation. Pages, templates, version history, site design, role settings and editor preferences remain available for reinstallation. Delete unwanted content in WordPress separately. Clear local browser storage to remove local recovery snapshots and color preferences.
+
 == Source and credits ==
+
+[Source code](https://github.com/oxilaybuilder/oxilay/tree/v1.0.1) and [developer archive](https://github.com/oxilaybuilder/oxilay/releases/download/v1.0.1/oxilay-source.zip). From the source root use Node.js 22, npm, Python 3.11+, PHP CLI and Rust 1.100.1 with wasm32-unknown-unknown. Run npm ci --ignore-scripts and python3 build-release.py --tag v1.0.1. See THIRD-PARTY-NOTICES.txt for the component list and Rust licenses.
 
 The optional Claude Desktop extension packages the included assets/mcp/claude.js source and a site-specific manifest using WordPress PclZip. It relays messages to your Oxilay endpoint using the key you provide to the extension.
 
@@ -80,16 +89,18 @@ Video widgets with YouTube or Vimeo URLs embed the selected video from www.youtu
 
 MCP access starts disabled. A connected client can request site styles, eligible image metadata and URLs, and layouts permitted by the selected scope, including unpublished content. The client may share this with its own provider. Review the terms of your chosen client and provider. WordPress stores a key hash, owner, scope, expiration, connection identifier, last successful tool and time, and up to five recent document IDs. Revoke access under AI & MCP. Existing drafts retain their connection identifier.
 
-Local FreeLLMAPI is available when both the WordPress site and administrator use loopback. Start FreeLLMAPI on the same machine as WordPress, select Custom, enter the gateway URL, paste the unified key from Keys, connect, choose an available model and save. Desktop uses http://127.0.0.1:31415/v1 and Server uses http://127.0.0.1:3001/v1. Each destination requires its own key entry. It may forward content to other services depending on its routing configuration. Review those providers before sharing data. See https://github.com/tashfeenahmed/freellmapi for details.
+Assistant uses only the WordPress AI Client (https://developer.wordpress.org/reference/functions/wp_ai_client_prompt/). WordPress and the installed provider determine model availability, credentials and service endpoints. Oxilay checks availability without generating a test response. Test connection sends only “Reply OK” to the selected model and may use paid quota. A model listed by a provider can still reject generation. Save model stores a per-user, site-specific preference. Retry once sends the failed request and attachments to your explicitly chosen model, which may use a different provider. Oxilay never retries automatically. When you send a prompt, the configured provider may receive the request, recent conversation, previous proposal, editor context, widget fields and site colors. Attaching a layout includes its content in the next request. Screen sharing includes a frame with each prompt while enabled. Stop sharing or close Assistant to end capture. Review the terms, privacy policy and fees of the provider in Settings → Connectors before use.
 
-Assistant is optional. Connect and Refresh models request the provider’s model list. Opening AI & MCP also refreshes that list for a saved connection. Custom services without a model list receive one short test prompt before saving. WordPress encrypts the provider key per administrator and site. Disconnect removes that saved key. AI requests include your prompt, recent conversation, previous AI proposal when it fits, editor context, widget fields and four site colors. Use layout copies a saved design locally. Attach layout to next prompt includes the saved content in the next AI request. Screen sharing sends a frame with each prompt while enabled. Close the assistant to stop sharing. API use may incur charges. Check your chosen service’s privacy policy and terms before connecting.
-
-* OpenAI — https://openai.com/policies/privacy-policy/ and https://openai.com/policies/services-agreement/
-* Anthropic — https://www.anthropic.com/legal/privacy and https://www.anthropic.com/legal/commercial-terms
-* Google Gemini — https://policies.google.com/privacy and https://ai.google.dev/gemini-api/terms
-* Custom API — review the privacy policy and terms of the host you enter.
+Oxilay does not import or use previously stored API keys. Administrators can remove their own legacy Oxilay key under AI & MCP. Removing it does not affect WordPress connectors. The builder and MCP work without an AI provider.
 
 == Changelog ==
+
+= 1.0.1 =
+* Use the WordPress AI Client and Settings → Connectors for optional Assistant requests. Remove direct AI connections.
+* Load responsive widget, template and page CSS through the WordPress asset API.
+* Escape preview fields and filter rich text on output.
+* Use normal menu placement and isolate layout preferences across sites.
+* Add privacy tools, credential cleanup, source links and bundled license notices.
 
 = 1.0.0 =
 * Deliver minified editor, admin, canvas and front-end styles and scripts with a source fallback.
@@ -97,7 +108,7 @@ Assistant is optional. Connect and Refresh models request the provider’s model
 
 = 0.28.0 =
 * Prevent caching of private editor, Assistant and MCP responses, including errors.
-* Reject malformed MCP connection records and bind provider requests to validated destinations.
+* Reject malformed MCP connection records.
 * Refresh WP Super Cache after public template or global style changes.
 * Register block navigation assets before the head is printed and preserve small decorative boxes on the canvas.
 * Prefix dashboard variables and document the recovery and privacy controls.

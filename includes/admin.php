@@ -60,6 +60,7 @@ add_action(
 		global $post;
 		if ( $post instanceof WP_Post && 'page' === $post->post_type && oxilay_can_edit( $post->ID ) ) {
 			wp_enqueue_script( 'oxilay-open', oxilay_asset_url( 'assets/js/page-button.js' ), array( 'wp-dom-ready', 'wp-data', 'wp-i18n', 'wp-element', 'wp-plugins', 'wp-components', 'wp-edit-post' ), OXILAY_VERSION, true );
+			wp_set_script_translations( 'oxilay-open', 'oxilay' );
 			wp_localize_script( 'oxilay-open', 'oxilayPage', array( 'url' => oxilay_edit_url( $post->ID ) ) );
 		}
 	}
@@ -167,7 +168,7 @@ add_action(
  * @return string
  */
 function oxilay_editor_theme() {
-	$theme = get_user_meta( get_current_user_id(), '_oxilay_editor_theme', true );
+	$theme = get_user_meta( get_current_user_id(), oxilay_preference_prefix() . 'editor_theme', true );
 	return in_array( $theme, array( 'light', 'dark', 'auto' ), true ) ? $theme : 'light';
 }
 
@@ -194,7 +195,7 @@ function oxilay_grid_preferences( $id ) {
 			'color'   => '#eb5b25',
 			'opacity' => 12,
 		);
-		$saved                  = get_user_meta( get_current_user_id(), '_oxilay_grid_' . absint( $id ) . '_' . $device, true );
+		$saved                  = get_user_meta( get_current_user_id(), oxilay_preference_prefix() . 'grid_' . absint( $id ) . '_' . $device, true );
 		$preferences[ $device ] = is_array( $saved ) ? array_replace( $defaults, array_intersect_key( $saved, $defaults ) ) : $defaults;
 	}
 	return $preferences;
@@ -263,7 +264,7 @@ add_action(
 					),
 				),
 				'callback'            => static function ( $request ) {
-					$key = '_oxilay_grid_' . $request['document'] . '_' . $request['device'];
+					$key = oxilay_preference_prefix() . 'grid_' . $request['document'] . '_' . $request['device'];
 					$grid = array_intersect_key( $request->get_params(), array_flip( array( 'enabled', 'columns', 'gutter', 'margin', 'width', 'color', 'opacity' ) ) );
 					$user = get_current_user_id();
 					update_user_meta( $user, $key, $grid );
@@ -297,7 +298,7 @@ add_action(
 				'callback'            => static function ( $request ) {
 					$theme = $request['theme'];
 					if ( oxilay_editor_theme() !== $theme ) {
-						update_user_meta( get_current_user_id(), '_oxilay_editor_theme', $theme );
+						update_user_meta( get_current_user_id(), oxilay_preference_prefix() . 'editor_theme', $theme );
 					}
 					if ( oxilay_editor_theme() !== $theme ) {
 						return new WP_Error( 'preferences', 'Could not save editor preferences.', array( 'status' => 500 ) );
@@ -358,9 +359,10 @@ add_action(
 		wp_enqueue_script( 'oxilay-live-preview', oxilay_asset_url( 'assets/js/live-preview.js' ), array(), OXILAY_VERSION, true );
 		wp_enqueue_script( 'oxilay-presets', oxilay_asset_url( 'assets/js/presets.js' ), array( 'oxilay-design' ), OXILAY_VERSION, true );
 		wp_enqueue_script( 'oxilay-recovery', oxilay_asset_url( 'assets/js/recovery.js' ), array( 'oxilay-inspector' ), OXILAY_VERSION, true );
-		wp_enqueue_script( 'oxilay-instant', oxilay_asset_url( 'assets/js/instant.js' ), array( 'oxilay-presets' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-instant', oxilay_asset_url( 'assets/js/instant.js' ), array( 'oxilay-presets', 'oxilay-sdk' ), OXILAY_VERSION, true );
 		oxilay_assistant_enqueue();
-		wp_enqueue_script( 'oxilay-editor', oxilay_asset_url( 'assets/js/editor.js' ), array( 'oxilay-store', 'oxilay-instant', 'oxilay-live-preview', 'oxilay-recovery' ), OXILAY_VERSION, true );
+		wp_enqueue_script( 'oxilay-editor', oxilay_asset_url( 'assets/js/editor.js' ), array( 'oxilay-store', 'oxilay-instant', 'oxilay-live-preview', 'oxilay-recovery', 'wp-i18n' ), OXILAY_VERSION, true );
+		wp_set_script_translations( 'oxilay-editor', 'oxilay' );
 		foreach ( oxilay_controls_manager()->all() as $control ) {
 			$control->enqueue();
 		}

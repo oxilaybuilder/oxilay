@@ -66,7 +66,7 @@ def package(name, paths, prefix="oxilay", base=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="Require a matching release tag, e.g. v1.0.0")
+    parser.add_argument("--tag", help="Require a matching release tag, e.g. v1.0.1")
     args = parser.parse_args()
     version = check_version(args.tag)
     subprocess.run(["npm", "run", "build:assets"], cwd=ROOT, check=True)
@@ -83,7 +83,26 @@ def main():
     plugin = ["oxilay.php", "readme.txt", "rust/Cargo.toml", "rust/Cargo.lock"]
     for folder in ("assets", "views", "includes", "rust/src"):
         plugin.extend(files_in(folder))
-    plugin.append("LICENSE.txt")
+    subprocess.run(["php", "-l", ROOT / "uninstall.php"], check=True)
+    plugin.extend(["LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "uninstall.php"])
+    notices = (ROOT / "THIRD-PARTY-NOTICES.txt").read_text()
+    tree = subprocess.check_output([
+        "cargo", "tree", "--locked", "--target", "wasm32-unknown-unknown",
+        "--manifest-path", str(ROOT / "rust/Cargo.toml"), "-e", "normal",
+        "--prefix", "none", "--format", "{p}",
+    ], text=True)
+    for component in tree.splitlines()[1:]:
+        dependency = " ".join(component.split()[:2])
+        if dependency + " (MIT)" not in notices:
+            raise ValueError("Check dependency license and include notice for " + dependency)
+    required = {"assets/plex/LICENSE-sans.txt", "assets/plex/LICENSE-mono.txt",
+                "assets/swiper/LICENSE", "assets/fontawesome/LICENSE.txt",
+                "assets/google-fonts/SOURCES.md"}
+    required.update(str(Path(p).parent / "LICENSE.txt") for p in plugin
+                    if p.startswith("assets/google-fonts/") and p.endswith(".woff2"))
+    for path in required:
+        if path not in plugin or not (ROOT / path).stat().st_size:
+            raise ValueError("Missing license or attribution: " + path)
     install = package("oxilay-" + version, plugin)
     shutil.copyfile(install, DIST / "oxilay.zip")
     digest = hashlib.sha256(install.read_bytes()).hexdigest()

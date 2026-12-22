@@ -52,7 +52,7 @@ add_action(
 		if ( ! oxilay_builder_allowed() || ! current_user_can( 'edit_pages' ) ) {
 			return;
 		}
-		add_menu_page( 'Oxilay', 'Oxilay', 'edit_pages', 'oxilay', 'oxilay_admin_screen', OXILAY_URL . 'assets/oxilay-logo.svg', 3 );
+		add_menu_page( 'Oxilay', 'Oxilay', 'edit_pages', 'oxilay', 'oxilay_admin_screen', OXILAY_URL . 'assets/oxilay-logo.svg', 58 );
 		foreach ( oxilay_admin_sections() as $slug => $section ) {
 			add_submenu_page( 'oxilay', $section[0] . ' · Oxilay', $section[0], $section[1], $slug, 'oxilay_admin_screen' );
 		}
@@ -62,6 +62,9 @@ add_action(
 add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
+		if ( ! current_user_can( 'edit_pages' ) || ! oxilay_builder_allowed() ) {
+			return;
+		}
 		// The same logo is also used at full size in the editor.
 		wp_add_inline_style( 'common', '#adminmenu #toplevel_page_oxilay .wp-menu-image img{width:18px;height:18px;padding-top:8px}' );
 		$slug = oxilay_admin_route( 'page' );
@@ -72,7 +75,7 @@ add_action(
 		wp_enqueue_script( 'oxilay-dashboard', oxilay_asset_url( 'assets/js/dashboard.js' ), array(), OXILAY_VERSION, true );
 		oxilay_assistant_enqueue();
 		if ( 'oxilay-mcp' === $slug && current_user_can( 'manage_options' ) ) {
-			wp_enqueue_style( 'oxilay-mcp', oxilay_asset_url( 'assets/css/mcp.css' ), array( 'oxilay-dashboard' ), OXILAY_VERSION );
+			wp_enqueue_style( 'oxilay-mcp', oxilay_asset_url( 'assets/css/mcp.css' ), array( 'oxilay-dashboard' ), OXILAY_VERSION . '-ai2' );
 			wp_enqueue_script( 'oxilay-mcp', oxilay_asset_url( 'assets/js/mcp.js' ), array( 'oxilay-dashboard', 'wp-i18n' ), OXILAY_VERSION, true );
 			wp_set_script_translations( 'oxilay-mcp', 'oxilay' );
 			wp_enqueue_script( 'oxilay-mcp-setup', oxilay_asset_url( 'assets/js/mcp-setup.js' ), array( 'oxilay-mcp' ), OXILAY_VERSION, true );
@@ -159,7 +162,7 @@ add_action(
 		$kept  = array_diff( (array) get_option( 'oxilay_excluded_roles', array() ), $roles );
 		$allow = array_map( 'sanitize_key', (array) wp_unslash( $_POST['allowed'] ?? array() ) );
 		$deny  = array_values( array_merge( $kept, array_diff( $roles, $allow ) ) );
-		update_user_meta( get_current_user_id(), '_oxilay_editor_theme', $theme );
+		update_user_meta( get_current_user_id(), oxilay_preference_prefix() . 'editor_theme', $theme );
 		update_option( 'oxilay_excluded_roles', $deny );
 		$saved = oxilay_editor_theme() === $theme && get_option( 'oxilay_excluded_roles', array() ) === $deny;
 		wp_safe_redirect( oxilay_dashboard_url( 'oxilay-settings', array( 'saved' => $saved ? 'yes' : 'no' ) ) );
@@ -310,7 +313,7 @@ add_action(
 		if ( ! in_array( $choice, array( 'light', 'dark', 'auto' ), true ) ) {
 			wp_send_json_error( null, 400 );
 		}
-		update_user_meta( get_current_user_id(), '_oxilay_editor_theme', $choice );
+		update_user_meta( get_current_user_id(), oxilay_preference_prefix() . 'editor_theme', $choice );
 		if ( oxilay_editor_theme() !== $choice ) {
 			wp_send_json_error( null, 500 );
 		}

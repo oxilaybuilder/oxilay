@@ -145,31 +145,12 @@ add_action(
 // A preview can receive a previously unused widget through drag-and-drop.
 /**
  * Enqueue dependencies for the widgets in the current request.
+ *
+ * @param array $widgets Widgets used on the current page.
  */
-function oxilay_widget_assets() {
-	$manager = oxilay_elements_manager();
+function oxilay_widget_assets( $widgets = array() ) {
 	if ( oxilay_preview_request() ) {
-		$widgets = $manager->all();
-	} else {
-		$ids     = array_filter( array( is_singular( 'page' ) ? get_queried_object_id() : 0, oxilay_body_template(), oxilay_match( 'header' ), oxilay_match( 'footer' ) ) );
-		$widgets = array();
-		$collect = static function ( $blocks ) use ( &$collect, &$widgets, $manager ) {
-			foreach ( $blocks as $b ) {
-				$type = $b['type'] ?? '';
-				if ( is_string( $type ) && $manager->get( $type ) ) {
-					$widgets[ $type ] = $manager->get( $type );
-				}
-				if ( ! empty( $b['children'] ) && is_array( $b['children'] ) ) {
-					$collect( $b['children'] );
-				}
-			}
-		};
-		foreach ( array_unique( $ids ) as $id ) {
-			$doc = oxilay_meta( $id, OXILAY_META_KEY );
-			if ( is_array( $doc ) ) {
-				$collect( $doc['blocks'] ?? array() );
-			}
-		}
+		$widgets = oxilay_elements_manager()->all();
 	}
 	foreach ( $widgets as $widget ) {
 		foreach ( $widget->get_script_depends() as $handle ) {

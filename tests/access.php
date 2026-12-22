@@ -57,21 +57,22 @@ try {
 } finally {
 	remove_filter( 'pre_option_oxilay_mcp_key', $mock );
 }
-if ( function_exists( 'sodium_crypto_secretbox' ) && function_exists( 'sodium_crypto_secretbox_open' ) ) {
-	$admin_id = get_current_user_id();
-	$url      = 'https://provider.example.com/v1';
-	$nonce    = random_bytes( 24 );
-	$dummy    = wp_generate_uuid4();
-	$profile  = array(
-		'url'    => $url,
-		'cipher' => bin2hex( $nonce . sodium_crypto_secretbox( $dummy, $nonce, oxilay_provider_secret( $url ) ) ),
-	);
-	$check_access( oxilay_provider_open( $profile ) === $dummy, 'Key round trip.' );
-	$check_access( ! isset( oxilay_provider_public( $profile )['cipher'] ), 'Do not expose encrypted keys.' );
-	wp_set_current_user( 0 );
-	$check_access( ! oxilay_provider_open( $profile ), 'Key must belong to this administrator.' );
-	wp_set_current_user( $admin_id );
-	$profile['url'] = 'https://another.example.com/v1';
-	$check_access( ! oxilay_provider_open( $profile ), 'Key must belong to its destination.' );
+if ( function_exists( 'wp_ai_client_prompt' ) ) {
+	add_filter( 'wp_ai_client_prevent_prompt', '__return_true' );
+	$check_access( 'ready' !== oxilay_ai_status()['state'], 'Respect WordPress AI restrictions.' );
+	remove_filter( 'wp_ai_client_prevent_prompt', '__return_true' );
+} else {
+	$check_access( 'unsupported' === oxilay_ai_status()['state'], 'Require WordPress AI only for Assistant.' );
+}
+foreach ( array(
+	401 => 'ai_auth',
+	403 => 'ai_permission',
+	404 => 'ai_model',
+	429 => 'provider_busy',
+	504 => 'provider_timeout',
+) as $http_status => $category ) {
+	$failure = oxilay_ai_error( new WP_Error( 'prompt_client_error', 'private-test-marker', array( 'status' => $http_status ) ) );
+	$check_access( $failure->get_error_code() === $category, 'Unexpected provider error classification.' );
+	$check_access( false === strpos( $failure->get_error_message(), 'private-test-marker' ), 'Provider details must stay private.' );
 }
 echo "Access and privacy checks passed.\n";
